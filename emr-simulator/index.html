@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMR 시뮬레이터 — 차트 해독 연습</title>
+<meta name="claude:search" content="가상 환자의 병원 EMR 차트를 읽으며 연습하는 간호 시뮬레이션이다. 처방, 경과기록, 간호기록, 활력징후, I/O, 검사, 투약기록을 오가며 근거 찾기, 처방 판단, SBAR, 계산 문제를 푼다. 파스텔 색상의 전자의무기록 화면이다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><b>EMR 시뮬레이터</b><span>교육용 가상 병원</span></div>
+  <nav id="nav" aria-label="연습 메뉴"></nav>
+  <div class="ctrl">
+    <button type="button" class="sw" data-p="lavender" style="background:#a78fe0" aria-label="연보라 테마"></button>
+    <button type="button" class="sw" data-p="pink" style="background:#eb96b6" aria-label="분홍 테마"></button>
+    <button type="button" class="sw" data-p="mint" style="background:#64c6b5" aria-label="민트 테마"></button>
+    <button type="button" id="themeBtn">다크</button>
+  </div>
+</header>
+<main id="app"></main>
+<footer>모든 환자·의료진·기록은 연습용으로 만든 가상 자료입니다. 약어, 기록 양식, 투약 기준은 병원마다 다르므로 실습·임상에서는 기관 지침을 따르세요. 학습 기록은 이 브라우저에만 저장됩니다.</footer>
+<div id="toast" role="status" hidden></div>
+<script src="bank.js"></script>
+<script src="wards.js"></script>
+<script src="terms.js"></script>
+<script src="units.js"></script>
+<script src="whys.js"></script>
+<script src="real.js"></script>
+<script src="real2.js"></script>
+<script src="real3.js"></script>
+<script src="emr.js"></script>
+<script src="app.js"></script>
+<script src="gloss.js"></script>
+<script src="rules.js"></script>
+<script src="words.js"></script>
+<script src="case.js"></script>
+</body>
+</html>
