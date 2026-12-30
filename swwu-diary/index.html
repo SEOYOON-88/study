@@ -861,7 +861,7 @@
         const url = getSyncEndpoint();
         if (!url) { if (!silent) showToast('Firebase 주소를 먼저 입력해 주세요'); return; }
         try {
-          const payload = { ...state, roadmapStorage: collectRoadmapStorage(), syncUpdatedAt: new Date().toISOString() };
+          const ts = state.syncUpdatedAt || new Date().toISOString(); state.syncUpdatedAt = ts; const payload = { ...state, roadmapStorage: collectRoadmapStorage(), syncUpdatedAt: ts };
           const res = await fetch(url, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
@@ -967,7 +967,41 @@
         try { render(); } catch (err) { console.error(err); }
       }
 
+      let isAutoPulling = false;
+      async function autoPullIfNewer() {
+        if (isAutoPulling || !state.sync?.enabled) return;
+        const url = getSyncEndpoint();
+        if (!url) return;
+        // 입력 중이거나 모달이 열려 있으면 방해하지 않음
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const modal = document.getElementById('modalRoot');
+        if (modal && !modal.classList.contains('hidden')) return;
+        isAutoPulling = true;
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) return;
+          const remote = await res.json();
+          if (!remote || typeof remote !== 'object' || !remote.syncUpdatedAt) return;
+          const localTs = state.syncUpdatedAt ? Date.parse(state.syncUpdatedAt) : 0;
+          const remoteTs = Date.parse(remote.syncUpdatedAt) || 0;
+          if (remoteTs > localTs + 500) {
+            const keepSync = { ...state.sync };
+            if (remote.roadmapStorage) restoreRoadmapStorage(remote.roadmapStorage);
+            const cleanRemote = { ...remote }; delete cleanRemote.roadmapStorage;
+            state = normalizeRemoteState(cleanRemote, keepSync);
+            state.syncUpdatedAt = remote.syncUpdatedAt;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+            render();
+            showToast('다른 기기의 최신 내용을 자동으로 반영했어요 ☁️');
+          }
+        } catch {} finally {
+          isAutoPulling = false;
+        }
+      }
+
       function saveState(msg) {
+        state.syncUpdatedAt = new Date().toISOString();
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
         if (state.sync?.enabled && getSyncEndpoint()) {
           if (syncTimer) clearTimeout(syncTimer);
@@ -4402,7 +4436,10 @@ ${(selectedSection || selectedLabSection) ? `중요: 학생의 소속 분반은 
             dbUrl: main.querySelector('#syncUrlInput').value.trim(),
             roomId: main.querySelector('#syncRoomInput').value.trim() || 'my-swwu-diary'
           };
-          saveState('클라우드 동기화 설정을 저장했어요');
+          // 설정만 저장할 때는 syncUpdatedAt을 갱신하거나 빈 데이터로 클라우드를 덮어쓰지 않음!
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          showToast('동기화 설정을 저장했어요. 최신 데이터 확인 중…');
+          if (state.sync.enabled && getSyncEndpoint()) autoPullIfNewer();
         });
         main.querySelector('#syncPushBtn')?.addEventListener('click', () => {
           state.sync = {
@@ -4588,6 +4625,15 @@ ${(selectedSection || selectedLabSection) ? `중요: 학생의 소속 분반은 
       });
 
       render();
+      if (state.sync?.enabled && getSyncEndpoint()) {
+        setTimeout(() => autoPullIfNewer(), 400);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') autoPullIfNewer();
+      });
+      setInterval(() => {
+        if (document.visibilityState === 'visible') autoPullIfNewer();
+      }, 60000);
     })();
   </script>
 </body>
