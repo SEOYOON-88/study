@@ -19,6 +19,6 @@
 ## swwu-diary
 수원여자대학교 간호학과 학습 다이어리 (설치형 웹앱)
 
-- 파일: `index.html`, `manifest.json`, `sw.js`(오프라인 캐시), `icon.svg`
+- 파일: `index.html`, `manifest.json`, `sw.js`(오프라인 캐시), `icon.svg`, `icon-*.png`
 - 기록은 사용하는 브라우저에 저장됩니다.
 - 홈 화면에 설치하려면 HTTPS 주소에 올려서 열어야 합니다.
