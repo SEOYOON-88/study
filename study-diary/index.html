@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>간호 학습 다이어리</title>
+<meta name="claude:search" content="간호학과 학생을 위한 학습 다이어리 겸 플래너입니다. 달력, 시간표, 강의계획서 자동 정리, 과제 관리, 교안 요약과 퀴즈, 실습일지, 국시 준비를 한곳에서 합니다. 형광펜 표시가 있는 다이어리 모양입니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="book">
+  <header class="top">
+    <h1><span class="hl hl-yellow">간호 학습 다이어리</span></h1>
+    <div class="top-right">
+      <select id="term" aria-label="학기 선택"></select>
+      <span id="saveState" class="save-state">불러오는 중…</span>
+    </div>
+  </header>
+  <nav id="tabs" aria-label="메뉴"></nav>
+  <main id="main" tabindex="-1"><p class="empty">다이어리를 펴는 중이에요…</p></main>
+</div>
+<dialog id="modal"></dialog>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="core.js"></script>
+<script src="planner.js"></script>
+<script src="courses.js"></script>
+<script src="study.js"></script>
+<script src="nursing.js"></script>
+<script>App.start();</script>
+</body>
+</html>
