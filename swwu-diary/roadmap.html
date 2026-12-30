@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>간호사 취업 로드맵 · 나의 스터디 플래너</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fffbf7;
+  --dot: #efe3d8;
+  --surface: #ffffff;
+  --surface-soft: #fff6f0;
+  --ink: #2b2726;
+  --sub: #746966;
+  --line: #eedfd4;
+  --line-strong: #e2cbba;
+
+  --mint: #2c9c8b;
+  --mint-soft: #e6f6f2;
+  --mint-ink: #1b6f62;
+
+  --peach: #eb7e71;
+  --peach-soft: #ffefec;
+  --peach-ink: #b94c40;
+
+  --butter: #d99a1e;
+  --butter-soft: #fff6dc;
+  --butter-ink: #94650c;
+
+  --lav: #7a68cf;
+  --lav-soft: #f2efff;
+  --lav-ink: #52429e;
+
+  --sky: #3d8fd6;
+  --sky-soft: #e9f4ff;
+  --sky-ink: #21639c;
+
+  --shadow: 0 10px 26px -14px rgba(102, 74, 58, 0.22), 0 2px 6px rgba(102, 74, 58, 0.05);
+  --shadow-sm: 0 4px 12px -6px rgba(102, 74, 58, 0.16);
+  --radius: 22px;
+  --radius-sm: 14px;
+
+  --disp: 'Gowun Dodum', 'Apple SD Gothic Neo', sans-serif;
+  --body: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #18161a;
+    --dot: #26222a;
+    --surface: #221f26;
+    --surface-soft: #2a2630;
+    --ink: #f5efe9;
+    --sub: #b5a9a2;
+    --line: #36303c;
+    --line-strong: #494152;
+
+    --mint: #5dd4c1;
+    --mint-soft: #1d3533;
+    --mint-ink: #8ce6d7;
+
+    --peach: #f69b90;
+    --peach-soft: #3a2425;
+    --peach-ink: #ffbbb2;
+
+    --butter: #f2c45a;
+    --butter-soft: #382e1b;
+    --butter-ink: #f8da8c;
+
+    --lav: #b2a4f5;
+    --lav-soft: #2c2740;
+    --lav-ink: #d0c7fb;
+
+    --sky: #7cc0fa;
+    --sky-soft: #1c2e3d;
+    --sky-ink: #a8d6fd;
+
+    --shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.45);
+    --shadow-sm: 0 4px 12px -6px rgba(0, 0, 0, 0.35);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #18161a;
+  --dot: #26222a;
+  --surface: #221f26;
+  --surface-soft: #2a2630;
+  --ink: #f5efe9;
+  --sub: #b5a9a2;
+  --line: #36303c;
+  --line-strong: #494152;
+
+  --mint: #5dd4c1;
+  --mint-soft: #1d3533;
+  --mint-ink: #8ce6d7;
+
+  --peach: #f69b90;
+  --peach-soft: #3a2425;
+  --peach-ink: #ffbbb2;
+
+  --butter: #f2c45a;
+  --butter-soft: #382e1b;
+  --butter-ink: #f8da8c;
+
+  --lav: #b2a4f5;
+  --lav-soft: #2c2740;
+  --lav-ink: #d0c7fb;
+
+  --sky: #7cc0fa;
+  --sky-soft: #1c2e3d;
+  --sky-ink: #a8d6fd;
+
+  --shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 4px 12px -6px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+  color: var(--ink);
+  font: 15px/1.68 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 16px 80px;
+}
+
+/* Header / Hero */
+.hero {
+  position: relative;
+  background: linear-gradient(135deg, var(--mint-soft) 0%, var(--surface) 48%, var(--peach-soft) 100%);
+  border: 1.5px solid var(--line);
+  border-radius: 28px;
+  padding: 24px 24px 22px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  right: -32px;
+  top: -42px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--butter-soft), transparent 72%);
+  pointer-events: none;
+}
+.hero-left { flex: 1 1 300px; min-width: 0; position: relative; z-index: 1; }
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--mint-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+}
+h1, h2, h3 { font-family: var(--disp); font-weight: 400; margin: 0; line-height: 1.32; }
+h1 { font-size: clamp(26px, 4.5vw, 34px); letter-spacing: -0.02em; }
+h2 { font-size: 22px; margin: 26px 0 12px; display: flex; align-items: center; gap: 8px; }
+h3 { font-size: 18px; }
+p { margin: 6px 0; }
+.sub { color: var(--sub); font-size: 13.5px; }
+.hero-sub { color: var(--sub); font-size: 14px; margin-top: 6px; max-width: 560px; }
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.hero-right {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 0 0 auto;
+}
+.ring-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.ring-wrap { position: relative; width: 58px; height: 58px; flex: none; }
+.ring-wrap svg { transform: rotate(-90deg); width: 58px; height: 58px; }
+.ring-bg { fill: none; stroke: var(--line); stroke-width: 6; }
+.ring-fg {
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.55s cubic-bezier(.22, 1, .36, 1);
+}
+.ring-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mint-ink);
+  font-variant-numeric: tabular-nums;
+}
+.ring-label { font-size: 12px; color: var(--sub); }
+.ring-val { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.theme-btn {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.theme-btn:hover { transform: rotate(12deg) scale(1.06); border-color: var(--mint); }
+
+/* Nav Tabs */
+.nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 12px 0 10px;
+  margin: 4px -16px 6px;
+  padding-left: 16px;
+  padding-right: 16px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+nav[role="tablist"] {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+  scrollbar-width: none;
+}
+nav[role="tablist"]::-webkit-scrollbar { display: none; }
+
+button, .btn {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+button:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+button:active { transform: translateY(0); }
+button[aria-pressed="true"],
+nav button[aria-selected="true"] {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--mint) 65%, transparent);
+}
+:root[data-theme="dark"] button[aria-pressed="true"],
+:root[data-theme="dark"] nav button[aria-selected="true"] {
+  color: #102421;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) button[aria-pressed="true"],
+  :root:not([data-theme="light"]) nav button[aria-selected="true"] {
+    color: #102421;
+  }
+}
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
+
+/* Badges & Tags */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--mint-soft);
+  color: var(--mint-ink);
+  border: 1px solid transparent;
+}
+.tag.peach { background: var(--peach-soft); color: var(--peach-ink); }
+.tag.butter { background: var(--butter-soft); color: var(--butter-ink); }
+.tag.lav { background: var(--lav-soft); color: var(--lav-ink); }
+.tag.sky { background: var(--sky-soft); color: var(--sky-ink); }
+.tag.plain { background: var(--surface-soft); color: var(--sub); border-color: var(--line); }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin: 12px 0;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.card.soft-mint { background: var(--mint-soft); border-color: color-mix(in srgb, var(--mint) 25%, var(--line)); }
+.card.soft-butter { background: var(--butter-soft); border-color: color-mix(in srgb, var(--butter) 28%, var(--line)); }
+.card.soft-peach { background: var(--peach-soft); border-color: color-mix(in srgb, var(--peach) 28%, var(--line)); }
+.card.soft-lav { background: var(--lav-soft); border-color: color-mix(in srgb, var(--lav) 26%, var(--line)); }
+
+.callout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 10px 0 14px;
+}
+.callout-grid .card { margin: 0; font-size: 13.8px; }
+.callout-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.row.between { justify-content: space-between; }
+
+/* Progress Box */
+.prog-box {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin: 12px 0 18px;
+  box-shadow: var(--shadow-sm);
+}
+.prog-bar {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  margin: 8px 0 6px;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--mint), #59c9b6, var(--sky));
+  transition: width 0.45s cubic-bezier(.22, 1, .36, 1);
+  width: 0%;
+}
+.cheer { font-size: 13px; color: var(--mint-ink); font-weight: 600; }
+
+/* Timeline */
+.tl {
+  position: relative;
+  padding-left: 26px;
+  margin: 14px 0 0 6px;
+}
+.tl::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 16px;
+  bottom: 16px;
+  width: 3px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--line-strong) 0 8px,
+    transparent 8px 14px
+  );
+}
+.tl-card { position: relative; margin: 14px 0; padding: 16px 18px 14px; }
+.tl-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.tl-dot {
+  position: absolute;
+  left: -29px;
+  top: 20px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--mint);
+  box-shadow: 0 0 0 4px var(--bg);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+.tl-card.y2 .tl-dot { border-color: var(--sky); }
+.tl-card.y3 .tl-dot { border-color: var(--lav); }
+.tl-card.y4 .tl-dot { border-color: var(--peach); }
+.tl-card.done-all .tl-dot { background: var(--mint); border-color: var(--mint); color: #fff; transform: scale(1.1); }
+.tl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tl-head-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tl-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sub);
+  background: var(--surface-soft);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cute Checkbox */
+label.chk {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 6px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+label.chk:hover { background: var(--surface-soft); }
+label.chk input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border: 2px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  margin: 2px 0 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s cubic-bezier(.34,1.56,.64,1);
+}
+label.chk input[type="checkbox"]::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 2.4px solid #fff;
+  border-bottom: 2.4px solid #fff;
+  transform: rotate(-45deg) scale(0);
+  margin-top: -2px;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1);
+}
+label.chk input[type="checkbox"]:checked {
+  background: var(--mint);
+  border-color: var(--mint);
+  transform: scale(1.06);
+}
+label.chk input[type="checkbox"]:checked::after { transform: rotate(-45deg) scale(1); }
+label.chk input[type="checkbox"]:checked + span {
+  color: var(--sub);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+.custom-task-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.custom-task-row label.chk { flex: 1; }
+.del-mini {
+  background: transparent;
+  border: none;
+  color: var(--sub);
+  padding: 4px 8px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.del-mini:hover { background: var(--peach-soft); color: var(--peach-ink); transform: none; }
+.add-task-box {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.add-task-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+.add-task-box input:focus { outline: none; border-color: var(--mint); background: var(--surface); }
+.add-task-box button { padding: 6px 12px; font-size: 12.5px; }
+
+/* Hospital size cards + table */
+.size-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.size-card { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.size-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.size-icon { font-size: 26px; line-height: 1; }
+.size-card dl { grid-template-columns: 62px 1fr; font-size: 13.5px; margin-top: 4px; }
+
+.scroll { overflow-x: auto; border-radius: var(--radius); border: 1.5px solid var(--line); background: var(--surface); box-shadow: var(--shadow-sm); }
+table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 13.8px; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+th { background: var(--mint-soft); color: var(--mint-ink); font-weight: 600; }
+
+/* Controls / Filters */
+.filter-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  margin: 10px 0 12px;
+}
+.filter-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+input[type="text"],
+input[type="number"],
+input[type="month"],
+input[type="search"],
+textarea,
+select {
+  font: inherit;
+  font-size: 14px;
+  width: 100%;
+  background: var(--surface-soft);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--mint);
+  background: var(--surface);
+}
+textarea { border-radius: 16px; line-height: 1.65; resize: vertical; }
+
+.toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface-soft);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.toggle-chip input { accent-color: var(--mint); margin: 0; }
+.toggle-chip.active { background: var(--mint-soft); border-color: var(--mint); color: var(--mint-ink); }
+
+/* Accordion Cards (Hospitals) */
+details.card { padding: 0; overflow: hidden; }
+details.card summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 15px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: background 0.15s ease;
+}
+details.card summary::-webkit-details-marker { display: none; }
+details.card summary:hover { background: var(--surface-soft); }
+.sum-left { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 260px; }
+.sum-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sum-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.sum-right { display: flex; align-items: center; gap: 8px; flex: none; }
+.chev {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--sub);
+  font-size: 12px;
+  transition: transform 0.22s ease, background 0.2s ease;
+}
+details[open] .chev { transform: rotate(180deg); background: var(--mint-soft); color: var(--mint-ink); }
+.hosp-body {
+  padding: 0 18px 16px;
+  border-top: 1px dashed var(--line);
+}
+dl {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 7px 14px;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+dt { color: var(--sub); font-weight: 500; }
+dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+dd a { color: var(--mint-ink); font-weight: 600; text-decoration: none; border-bottom: 1.5px dotted var(--mint); }
+dd a:hover { border-bottom-style: solid; }
+
+/* Career cards */
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+.career-grid .card { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.career-grid .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.career-grid dl { font-size: 13.5px; grid-template-columns: 68px 1fr; }
+
+/* Me tab */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 12px;
+}
+.field label {
+  display: block;
+  font-size: 12.8px;
+  font-weight: 600;
+  color: var(--sub);
+  margin-bottom: 5px;
+}
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.status-tile {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 13px 15px;
+  box-shadow: var(--shadow-sm);
+}
+.status-tile .st-k { font-size: 12px; color: var(--sub); font-weight: 600; }
+.status-tile .st-v { font-size: 16px; font-weight: 700; margin: 3px 0; }
+.status-tile .st-n { font-size: 12.8px; color: var(--sub); }
+.status-tile.ok { background: var(--mint-soft); border-color: color-mix(in srgb, var(--mint) 35%, var(--line)); }
+.status-tile.warn { background: var(--butter-soft); border-color: color-mix(in srgb, var(--butter) 40%, var(--line)); }
+.status-tile.danger { background: var(--peach-soft); border-color: color-mix(in srgb, var(--peach) 40%, var(--line)); }
+
+.match-box { margin-top: 10px; }
+.match-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+/* Toast & Modal */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink);
+  color: var(--surface);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: 0 12px 26px rgba(0,0,0,0.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 60;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 24, 22, 0.42);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 70;
+}
+.modal-bg[hidden] { display: none; }
+.modal {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  padding: 22px 22px 18px;
+  max-width: 360px;
+  width: 100%;
+  box-shadow: 0 20px 48px rgba(0,0,0,0.24);
+}
+.modal h3 { font-size: 20px; margin-bottom: 6px; }
+
+/* Confetti pieces */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 80;
+}
+.confetti {
+  position: fixed;
+  top: -12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  opacity: 0.92;
+  animation: fall 1.8s cubic-bezier(.2, .65, .35, 1) forwards;
+}
+@keyframes fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(560deg); opacity: 0; }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--sub);
+  background: var(--surface);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+
+section[role="tabpanel"][hidden] { display: none; }
+footer {
+  margin-top: 36px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--sub);
+}
+
+
+/* D-Day Strip */
+.dday-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+.dday-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.dday-pill .dd-badge {
+  font-weight: 700;
+  color: var(--peach-ink);
+  background: var(--peach-soft);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.dday-pill.mint .dd-badge { color: var(--mint-ink); background: var(--mint-soft); }
+.dday-pill.lav .dd-badge { color: var(--lav-ink); background: var(--lav-soft); }
+
+/* Favorite heart button */
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--line);
+  color: var(--sub);
+  cursor: pointer;
+}
+.fav-btn.active {
+  background: var(--peach-soft);
+  border-color: color-mix(in srgb, var(--peach) 55%, var(--line));
+  color: var(--peach-ink);
+  font-weight: 600;
+}
+
+/* Tracker Board */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.mini-stat {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 12px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+.mini-stat .ms-n { font-size: 20px; font-weight: 700; color: var(--mint-ink); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.mini-stat .ms-l { font-size: 11.8px; color: var(--sub); margin-top: 2px; }
+.mini-stat.peach .ms-n { color: var(--peach-ink); }
+.mini-stat.butter .ms-n { color: var(--butter-ink); }
+.mini-stat.lav .ms-n { color: var(--lav-ink); }
+
+.track-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 12px;
+}
+.track-card { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.track-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.track-card .track-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.track-memo { font-size: 13px; padding: 7px 10px; border-radius: 12px; }
+.add-hosp-panel {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1.2fr auto;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .add-hosp-panel { grid-template-columns: 1fr; }
+}
+
+/* Readiness checklist */
+.ready-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.ready-card { margin: 0; }
+.ready-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+
+/* Backup bar */
+.backup-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn-soft {
+  background: var(--surface-soft);
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+  font-size: 13px;
+  padding: 6px 13px;
+  border-radius: 999px;
+}
+.btn-soft.mint { background: var(--mint-soft); color: var(--mint-ink); border-color: color-mix(in srgb, var(--mint) 35%, var(--line)); }
+.btn-soft.sky { background: var(--sky-soft); color: var(--sky-ink); border-color: color-mix(in srgb, var(--sky) 35%, var(--line)); }
+.btn-soft.lav { background: var(--lav-soft); color: var(--lav-ink); border-color: color-mix(in srgb, var(--lav) 35%, var(--line)); }
+
+/* Print Optimization */
+@media print {
+  :root, :root[data-theme="dark"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-soft: #fafafa;
+    --ink: #1a1a1a;
+    --sub: #555555;
+    --line: #d9d9d9;
+    --line-strong: #bdbdbd;
+  }
+  body { background: #fff !important; font-size: 12px; line-height: 1.5; }
+  .wrap { max-width: 100%; padding: 0; }
+  .nav-wrap, .theme-btn, .add-task-box, #resetBtn, .del-mini, .fav-btn, .filter-panel,
+  .backup-bar, .tpl-btn, #copy, .confetti-layer, .toast, .modal-bg, footer { display: none !important; }
+  .hero { box-shadow: none; background: #f8f8f8 !important; border: 1px solid #ccc; padding: 14px 16px; }
+  .card, .tl-card, .prog-box, .status-tile, .mini-stat {
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  section[role="tabpanel"] { display: block !important; margin-top: 18px; }
+  section[role="tabpanel"]::before {
+    display: block;
+    font-family: var(--disp);
+    font-size: 17px;
+    font-weight: 700;
+    margin: 12px 0 6px;
+    border-bottom: 1.5px solid #bbb;
+    padding-bottom: 3px;
+  }
+  #road::before { content: "1. 학년별 취업 로드맵"; }
+  #size::before { content: "2. 병원 규모별 비교"; }
+  #hosp::before { content: "3. 병원별 지원 조건"; }
+  #board::before { content: "4. 내 지원 현황 보드"; }
+  #other::before { content: "5. 병원 밖 간호사 진로"; }
+  #me::before { content: "6. 내 현황 · 서류 체크 · 경험 기록장"; }
+  details.card > .hosp-body { display: block !important; }
+  .chev { display: none; }
+  a { color: #000; text-decoration: none; }
+}
+
+@media (max-width: 560px) {
+  .hero { padding: 18px; }
+  dl { grid-template-columns: 74px 1fr; font-size: 13.5px; }
+  .hero-right { width: 100%; justify-content: space-between; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">🩺 간호학과 취업 스터디 플래너</div>
+      <h1>간호사 취업 로드맵</h1>
+      <p class="hero-sub">1학년 겨울(2026년 12월)부터 2030년 2월 졸업까지. 하나씩 체크하며 나만의 속도로 차근차근 채워가요. (보건교사·교직 경로 제외)</p>
+      <div class="hero-meta">
+        <span class="tag mint">정보 기준일 2026-12-30</span>
+        <span class="tag butter">2028 과목통합 · 2029 CBT 반영</span>
+        <span class="tag lav">자동 저장됨</span>
+      </div>
+      <div class="dday-strip" id="ddayStrip" aria-label="주요 목표 D-Day"></div>
+    </div>
+    <div class="hero-right">
+      <div class="ring-card" aria-label="전체 로드맵 진행률">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle class="ring-bg" cx="32" cy="32" r="26"></circle>
+            <circle class="ring-fg" id="heroRing" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36"></circle>
+          </svg>
+          <div class="ring-num" id="heroPct">0%</div>
+        </div>
+        <div>
+          <div class="ring-label">전체 달성률</div>
+          <div class="ring-val" id="heroCount">0 / 0</div>
+        </div>
+      </div>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="테마 전환" title="라이트/다크 전환">🌙</button>
+    </div>
+  </header>
+
+  <div class="nav-wrap">
+    <nav role="tablist" aria-label="로드맵 메뉴" id="tabs"></nav>
+  </div>
+
+  <!-- Tab 1: Roadmap -->
+  <section id="road" role="tabpanel" aria-labelledby="t-road">
+    <div class="callout-grid">
+      <div class="card soft-mint">
+        <div class="callout-title">⏰ 가장 중요한 타이밍</div>
+        2027년도 채용 기준 <b>빠른 곳은 4학년 4월</b>(경북대), <b>민간 대형병원은 5~6월</b>, 국립대·공공병원은 <b>이듬해 1월까지</b> 이어졌어요. 어학 점수는 <b>3학년 겨울까지</b> 끝내는 게 안전해요.
+      </div>
+      <div class="card soft-butter">
+        <div class="callout-title">📝 최신 국시 개편 포인트</div>
+        <b>2028년 제68회</b>부터 기존 8과목이 <b>간호학 총론 · 보건의약 관계 법규</b> 2과목으로 통합 예정이며, <b>2029년 CBT 전환</b>에 맞춰 고정 합격선(60%·40%) 폐지 및 <b>합격선 심의위원회</b> 도입안이 입법예고 추진 중이에요.
+      </div>
+    </div>
+
+    <div class="row between">
+      <div class="row" id="years" style="margin:0"></div>
+      <button type="button" id="resetBtn" style="font-size:12.5px;padding:5px 12px;color:var(--sub)">체크 초기화</button>
+    </div>
+
+    <div class="prog-box">
+      <div class="row between" style="margin:0">
+        <span id="progText" style="font-size:14px;font-weight:600;font-variant-numeric:tabular-nums">전체 진행 0 / 0</span>
+        <span id="progSub" class="sub" style="font-variant-numeric:tabular-nums"></span>
+      </div>
+      <div class="prog-bar" role="progressbar" id="progBar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="prog-fill" id="progFill"></div>
+      </div>
+      <div class="cheer" id="cheerText"></div>
+    </div>
+
+    <div class="tl" id="timeline"></div>
+  </section>
+
+  <!-- Tab 2: Hospital sizes -->
+  <section id="size" role="tabpanel" aria-labelledby="t-size" hidden>
+    <div class="row between" style="margin-top:6px">
+      <h2 style="margin:0">🏥 병원 규모별 한눈에 비교</h2>
+      <div class="row" style="margin:0">
+        <button type="button" id="viewCards" aria-pressed="true">카드 보기</button>
+        <button type="button" id="viewTable" aria-pressed="false">표로 보기</button>
+      </div>
+    </div>
+    <p class="sub">규모 구분은 의료법의 일반적인 기준이고, 업무 특징과 준비는 일반적인 경향이에요. 병원마다 차이가 있어요.</p>
+    <div id="sizeCards" class="size-grid"></div>
+    <div id="sizeTableWrap" class="scroll" style="margin-top:12px" hidden><table id="sizeT"></table></div>
+
+    <h2>✅ 어느 규모든 꼭 확인할 7가지</h2>
+    <div class="card">
+      <p class="sub" style="margin-top:0">병원 리서치할 때 하나씩 체크하면서 비교해 보세요.</p>
+      <div id="check7"></div>
+    </div>
+  </section>
+
+  <!-- Tab 3: Hospitals -->
+  <section id="hosp" role="tabpanel" aria-labelledby="t-hosp" hidden>
+    <div class="card soft-lav" style="margin-top:6px">
+      <div class="callout-title">🤝 만학도 · 블라인드 채용 병원(종합병원 이상) 안내</div>
+      <div class="sub" style="color:var(--ink)">나이·학교·출신지 기재를 금지하는 <b>국립대병원·공공병원·지방의료원·공단 산하 병원</b>은 만학도도 공정하게 경쟁하기 좋은 대표적인 종합병원 이상이에요. 전국 모든 병원을 100% 망라할 수는 없으니, 목록 밖의 지방의료원·종합병원은 <b>내 지원 보드</b>에서 직접 추가해 관리하세요.</div>
+    </div>
+    <div class="filter-panel">
+      <div class="row" id="hFilter" style="margin:0"></div>
+      <div class="filter-controls">
+        <input type="search" id="hSearch" placeholder="병원명·지역·전형 검색..." aria-label="병원 검색">
+        <select id="hRegion" aria-label="지역 필터">
+          <option value="전체">전체 지역</option>
+          <option value="수도권">서울·경기·인천</option>
+          <option value="충청">대전·세종·충북</option>
+          <option value="영남">부산·대구·경남</option>
+          <option value="호남·강원·제주">광주·전주·강원·제주</option>
+        </select>
+        <select id="hSort" aria-label="정렬 기준">
+          <option value="default">정렬: 기본순</option>
+          <option value="toeic-asc">토익 낮은순</option>
+          <option value="toeic-desc">토익 높은순</option>
+          <option value="month-asc">접수 마감 빠른순</option>
+        </select>
+      </div>
+      <div class="row between" style="margin:10px 0 0">
+        <div class="row" style="margin:0">
+          <label class="toggle-chip" id="onlyPassWrap">
+            <input type="checkbox" id="onlyPass">
+            <span>내 어학 성적으로 기준 충족하는 곳만 보기</span>
+          </label>
+          <label class="toggle-chip" id="onlyFavWrap">
+            <input type="checkbox" id="onlyFav">
+            <span>❤️ 찜한 병원만</span>
+          </label>
+        </div>
+        <span class="sub" id="hCountText"></span>
+      </div>
+    </div>
+
+    <div class="row" style="margin:6px 0 10px">
+      <span class="tag">공고 확인</span><span class="sub">2027 공고(게시·전재본) 확인</span>
+      <span class="tag sky">1차 조사</span><span class="sub">원문 재확인 전</span>
+      <span class="tag butter">지난 기준</span><span class="sub">이전 연도 값</span>
+      <span class="tag peach">확인 필요</span><span class="sub">후기·보도·미확인</span>
+    </div>
+    <p class="sub" style="margin:0 0 8px">지원 전에는 반드시 해당 연도 공식 채용공고를 다시 확인하세요.</p>
+
+    <div id="hList"></div>
+  </section>
+
+  <!-- Tab 3.5: My Application Board -->
+  <section id="board" role="tabpanel" aria-labelledby="t-board" hidden>
+    <div class="row between" style="margin-top:6px">
+      <h2 style="margin:0">🎯 내 지원 현황 보드</h2>
+      <span class="sub">병원별 조건에서 ❤️ 찜하면 여기 자동으로 모여요</span>
+    </div>
+    <div class="stat-row" id="boardStats"></div>
+
+    <div class="card">
+      <div class="callout-title" style="margin-bottom:8px">➕ 목록에 없는 병원 직접 추가</div>
+      <div class="add-hosp-panel">
+        <input type="text" id="newHospName" placeholder="병원명 (예: 인하대병원, 부천세종병원)" aria-label="직접 추가할 병원명">
+        <input type="text" id="newHospDate" placeholder="목표·마감 (예: 2029-05-15)" aria-label="마감일 또는 목표 메모">
+        <select id="newHospStatus" aria-label="초기 상태">
+          <option value="관심">관심</option>
+          <option value="지원 예정">지원 예정</option>
+          <option value="서류 접수">서류 접수</option>
+          <option value="필기·AI역량">필기·AI역량</option>
+          <option value="면접">면접</option>
+          <option value="최종 합격">최종 합격</option>
+          <option value="아쉬움">아쉬움</option>
+        </select>
+        <button type="button" id="addHospBtn" class="btn-soft mint" style="font-weight:600">+ 추가</button>
+      </div>
+    </div>
+
+    <div id="boardList" class="track-grid"></div>
+  </section>
+
+  <!-- Tab 4: Other careers -->
+  <section id="other" role="tabpanel" aria-labelledby="t-other" hidden>
+    <div class="filter-panel">
+      <div class="row between" style="margin:0">
+        <div class="row" id="oFilter" style="margin:0"></div>
+        <div style="min-width:190px">
+          <input type="number" id="gradAge" min="18" max="70" placeholder="졸업 시 만 나이 (선택)" aria-label="졸업할 때 만 나이">
+        </div>
+      </div>
+      <p class="sub" style="margin:8px 0 0">나이를 입력하면 연령 상한이 걸리는 진로에 안내 표시를 띄워줘요. <span id="oCountText"></span></p>
+    </div>
+    <div id="oList" class="career-grid"></div>
+  </section>
+
+  <!-- Tab 5: Me -->
+  <section id="me" role="tabpanel" aria-labelledby="t-me" hidden>
+    <div class="card">
+      <div class="row between" style="margin:0 0 10px">
+        <h2 style="margin:0">🌼 내 준비 현황</h2>
+        <span class="tag plain">이 브라우저에만 저장돼요</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="gpa">누적 학점 (4.5 만점)</label>
+          <input type="number" id="gpa" step="0.01" min="0" max="4.5" placeholder="예: 3.95">
+        </div>
+        <div class="field">
+          <label for="langType">어학 시험 종류</label>
+          <select id="langType">
+            <option value="toeic">TOEIC (토익)</option>
+            <option value="tos">TOEIC Speaking (토스)</option>
+            <option value="opic">OPIc (오픽)</option>
+          </select>
+        </div>
+        <div class="field" id="langScoreField">
+          <label for="toeic">토익 점수</label>
+          <input type="number" id="toeic" step="5" min="0" max="990" placeholder="예: 780">
+        </div>
+        <div class="field" id="tosField" hidden>
+          <label for="tosLevel">토스 점수 / 등급</label>
+          <select id="tosLevel">
+            <option value="">선택하세요</option>
+            <option value="90">90점 (NH~IL)</option>
+            <option value="110">110점 (IM1)</option>
+            <option value="120">120점 (IM2)</option>
+            <option value="130">130점 (IM3)</option>
+            <option value="140">140점 (IH)</option>
+            <option value="160">160점 이상 (AL)</option>
+          </select>
+        </div>
+        <div class="field" id="opicField" hidden>
+          <label for="opicLevel">OPIc 등급</label>
+          <select id="opicLevel">
+            <option value="">선택하세요</option>
+            <option value="IL">IL</option>
+            <option value="IM1">IM1</option>
+            <option value="IM2">IM2</option>
+            <option value="IM3">IM3</option>
+            <option value="IH">IH</option>
+            <option value="AL">AL</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="toeicD">어학 응시 연월</label>
+          <input type="month" id="toeicD">
+        </div>
+        <div class="field">
+          <label for="blsD">BLS 취득 연월</label>
+          <input type="month" id="blsD">
+        </div>
+      </div>
+    </div>
+
+    <div id="result"></div>
+
+    <div class="card">
+      <div class="row between" style="margin:0 0 8px">
+        <h2 style="margin:0">📓 경험 기록장 <span class="sub" style="font-family:var(--body);font-size:13px">자소서·면접 재료</span></h2>
+        <div class="row" style="margin:0">
+          <button type="button" class="tpl-btn" data-tpl="실습">+ 실습 사례</button>
+          <button type="button" class="tpl-btn" data-tpl="봉사">+ 동아리·봉사</button>
+          <button type="button" class="tpl-btn" data-tpl="협업">+ 갈등·협업</button>
+        </div>
+      </div>
+      <textarea id="log" rows="9" aria-label="경험 기록장" placeholder="날짜 / 상황 / 내가 한 행동 / 결과 / 배운 점&#10;위 버튼으로 템플릿을 쉽게 추가할 수 있어요!"></textarea>
+      <div class="row between" style="margin:10px 0 0">
+        <span class="sub">블라인드 전형에 쓸 땐 나이, 학교, 가족관계, 출신 지역이 드러나는 표현은 꼭 빼기!</span>
+        <button type="button" id="copy" style="background:var(--mint-soft);color:var(--mint-ink);border-color:color-mix(in srgb,var(--mint) 35%,var(--line))">기록 복사하기</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row between" style="margin:0 0 6px">
+        <h2 style="margin:0">💉 실습·예방접종·증명서 체크</h2>
+        <span class="tag mint" id="readyCount">0 / 0</span>
+      </div>
+      <p class="sub" style="margin:0 0 8px">간호학과 실습·취업 직전에 급하게 챙기기 쉬운 필수 항목을 한곳에 모았어요.</p>
+      <div id="readyGrid" class="ready-grid"></div>
+    </div>
+
+    <div class="card soft-mint">
+      <div class="backup-bar">
+        <div>
+          <div class="callout-title" style="margin:0">💾 데이터 백업 · 복원 · 인쇄</div>
+          <div class="sub" style="margin-top:2px">기기 옮길 때나 브라우저 정리 전에 파일로 저장해 두면 안전해요.</div>
+        </div>
+        <div class="row" style="margin:0">
+          <button type="button" id="exportBtn" class="btn-soft mint">📥 JSON 백업</button>
+          <button type="button" id="importBtn" class="btn-soft sky">📤 백업 불러오기</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+          <button type="button" id="printBtn" class="btn-soft lav">🖨️ 인쇄 / PDF</button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <footer>차근차근 쌓아가는 나만의 간호사 커리어 노트 · 브라우저 로컬 저장 기반</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-bg" id="resetModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <h3 id="resetTitle">체크 표시를 초기화할까요?</h3>
+    <p class="sub">로드맵 체크박스와 7가지 확인 리스트의 체크 상태만 처음 상태로 돌아가요. 내가 적은 경험 기록장과 점수는 유지돼요.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:16px;margin-bottom:0">
+      <button type="button" id="cancelReset">취소</button>
+      <button type="button" id="confirmReset" style="background:var(--peach);color:#fff;border-color:var(--peach)">초기화</button>
+    </div>
+  </div>
+</div>
+
+<div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const storeGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const storeSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function burstConfetti() {
+  const layer = $('confetti');
+  const colors = ['#2c9c8b','#5dd4c1','#eb7e71','#f6c445','#8b7bd8','#4da1e8'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti';
+    p.style.left = (Math.random() * 96 + 2) + 'vw';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = (Math.random() * 0.25) + 's';
+    p.style.animationDuration = (1.35 + Math.random() * 0.8) + 's';
+    p.style.transform = `rotate(${Math.random()*360}deg)`;
+    layer.appendChild(p);
+    setTimeout(() => p.remove(), 2300);
+  }
+}
+
+/* Theme toggle */
+const themeBtn = $('themeBtn');
+function applyTheme(t) {
+  if (t === 'dark' || t === 'light') {
+    document.documentElement.setAttribute('data-theme', t);
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  const isDark = t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  themeBtn.textContent = isDark ? '☀️' : '🌙';
+  themeBtn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+}
+let themePref = storeGet('nm2-theme', '');
+applyTheme(themePref);
+themeBtn.addEventListener('click', () => {
+  const curDark = themePref === 'dark' || (!themePref && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  themePref = curDark ? 'light' : 'dark';
+  storeSet('nm2-theme', themePref);
+  applyTheme(themePref);
+});
+
+/* Tabs */
+const TABS = [
+  ['road', '🗓️ 학년별 로드맵'],
+  ['size', '🏥 병원 규모별'],
+  ['hosp', '🔎 병원별 조건'],
+  ['board', '🎯 내 지원 보드'],
+  ['other', '🌈 병원 밖 진로'],
+  ['me', '🌼 내 현황']
+];
+const tabsEl = $('tabs');
+function showTab(id) {
+  if (!TABS.some(t => t[0] === id)) id = 'road';
+  TABS.forEach(([k]) => {
+    const active = k === id;
+    $(k).hidden = !active;
+    const btn = $('t-' + k);
+    btn.setAttribute('aria-selected', String(active));
+    btn.tabIndex = active ? 0 : -1;
+  });
+}
+TABS.forEach(([k, label], idx) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.id = 't-' + k;
+  b.setAttribute('role', 'tab');
+  b.setAttribute('aria-controls', k);
+  b.textContent = label;
+  b.addEventListener('click', () => {
+    showTab(k);
+    try { history.replaceState(null, '', '#' + k); } catch (e) {}
+  });
+  b.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+      const nextId = TABS[nextIdx][0];
+      $('t-' + nextId).focus();
+      showTab(nextId);
+      try { history.replaceState(null, '', '#' + nextId); } catch (err) {}
+    }
+  });
+  tabsEl.appendChild(b);
+});
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+
+/* Data: Roadmap */
+const ROAD = [
+  [1,'a','2026.12 – 2027.2','1학년 겨울 · 출발점 만들기',[
+    '해부학·생리학 복습',
+    '토익 모의시험 1회로 현재 점수 확인',
+    '학과가 간호교육 인증평가를 받았는지 확인 (국시 응시와 연결)',
+    '경험 기록장 만들기',
+    '장학금 일정과 조건 확인'
+  ]],
+  [2,'b','2027.3 – 6','2학년 1학기 · 전공 기초',[
+    '누적 학점 목표 구간 정하기 (상위권 4.0~4.2+ / 기본 3.5~3.8+)',
+    '기본간호학 술기 반복 연습, 약물계산 익히기',
+    '영어는 주 3회 어휘·듣기',
+    '간호학 동아리나 봉사 1개 시작'
+  ]],
+  [2,'c','2027.7 – 8','2학년 여름방학 · 탐색',[
+    '관심 병원 5곳의 올해 채용공고를 저장해 비교',
+    '병원 견학·채용설명회(온라인 포함) 1회 이상',
+    'B형간염 항체 등 실습 전 예방접종 확인',
+    '영어 집중 1차 (아직 지원용 점수는 아니에요)'
+  ]],
+  [2,'d','2027.9 – 2028.2','2학년 2학기·겨울 · 성인간호 시작',[
+    '성인간호학 정리노트를 국시 대비용으로 만들기',
+    '컴퓨터 활용(문서·표) 기초 익히기',
+    '토익 700 수준까지 실력 올리기',
+    '체력·수면 습관 만들기 (3교대 대비)'
+  ]],
+  [3,'e','2028.3 – 6','3학년 1학기 · 임상실습',[
+    '실습마다 사례를 상황·행동·결과로 기록',
+    '수간호사·선배에게 병동 특성 물어보기',
+    '관심 진료과 2~3개 좁히기',
+    '국시 과목 누적 복습 시작'
+  ]],
+  [3,'f','2028.7 – 8','3학년 여름방학 · 방향 결정',[
+    '주력(공공병원)과 예비 경로 정하기',
+    '한국사능력검정시험 (보훈병원 등 우대)',
+    '공무원 시험을 병행할지 결정',
+    '병원 밖 진로 1~2개 조사'
+  ]],
+  [3,'g','2028.9 – 2029.2','3학년 2학기·겨울 · 점수 완성',[
+    '토익 850 이상 확보 (유효기간 2년 확인)',
+    'BLS Provider 취득 (대한심폐소생협회 또는 AHA 등 공고 인정 기관)',
+    '블라인드 자기소개서 초안',
+    'NCS·인적성 문제 유형 익히기',
+    '필기 대비: 간호학 50문항 형태 모의'
+  ]],
+  [4,'h','2029.3 – 6','4학년 1학기 · 상반기 지원',[
+    '병원별 접수일을 달력에 넣기 (4~6월부터 시작)',
+    '민간 대형병원 지원 (인적성·1차 면접)',
+    '국립대병원 상반기 공고 확인',
+    '1분 자기소개, 상황 면접 연습',
+    '증명서(성적·졸업예정·어학) 미리 발급 방법 확인'
+  ]],
+  [4,'i','2029.7 – 9','4학년 여름 · 면접·필기',[
+    '간호학 필기 집중',
+    'AI 역량검사 연습',
+    '면접 복기 노트 작성',
+    '불합격하면 지원 병원 폭 넓히기'
+  ]],
+  [4,'j','2029.10 – 12','4학년 2학기 · 하반기 지원과 국시',[
+    '하반기 국립대·공공병원 지원',
+    '종합병원 예비 지원',
+    '국시 모의고사 (2028 제68회 과목통합 기출 반영), 약한 과목 보완',
+    'CBT(컴퓨터시험) 형식 연습'
+  ]],
+  [4,'k','2030.1 – 2','졸업 · 국시·면허',[
+    '국가고시 응시 (2028 과목 통합 · 2029 CBT 전환 및 합격선 심의위원회 추진 확인)',
+    '면허 발급 신청',
+    '합격 병원 서류 제출·채용검진',
+    '발령 대기 기간 확인, 대기 중 계획 세우기',
+    '졸업 후 지원: 기졸업자 가능 공고 확인'
+  ]]
+];
+
+const YEAR_META = {
+  1: { label: '1학년', cls: 'y1', tagCls: 'mint' },
+  2: { label: '2학년', cls: 'y2', tagCls: 'sky' },
+  3: { label: '3학년', cls: 'y3', tagCls: 'lav' },
+  4: { label: '4학년', cls: 'y4', tagCls: 'peach' }
+};
+
+let done = storeGet('nm2-done', storeGet('nm-done', {}));
+let customTasks = storeGet('nm2-custom', {}); // { periodId: [{id, text}] }
+let yearFilter = storeGet('nm2-year', 0);
+
+function allKeysForPeriod(r) {
+  const base = r[4].map((_, i) => r[1] + i);
+  const cust = (customTasks[r[1]] || []).map(c => c.id);
+  return base.concat(cust);
+}
+
+function updateProgress() {
+  const allKeys = ROAD.flatMap(allKeysForPeriod);
+  const totalN = allKeys.length;
+  const doneN = allKeys.filter(k => done[k]).length;
+  const pct = totalN ? Math.round((doneN / totalN) * 100) : 0;
+
+  // Hero ring
+  const circ = 163.36;
+  $('heroRing').style.strokeDashoffset = String(circ * (1 - (totalN ? doneN / totalN : 0)));
+  $('heroPct').textContent = pct + '%';
+  $('heroCount').textContent = `${doneN} / ${totalN}`;
+
+  // Main bar
+  $('progFill').style.width = pct + '%';
+  $('progBar').setAttribute('aria-valuenow', String(pct));
+  $('progText').textContent = `전체 진행 ${doneN} / ${totalN} (${pct}%)`;
+
+  if (yearFilter) {
+    const yKeys = ROAD.filter(r => r[0] === yearFilter).flatMap(allKeysForPeriod);
+    const yDone = yKeys.filter(k => done[k]).length;
+    $('progSub').textContent = `${yearFilter}학년 ${yDone} / ${yKeys.length}`;
+  } else {
+    $('progSub').textContent = '내 페이스대로 한 칸씩 ✨';
+  }
+
+  let cheer = '첫 칸을 체크하는 순간이 제일 기분 좋아요! 가볍게 시작해 볼까요?';
+  if (doneN > 0 && pct < 30) cheer = '좋은 출발이에요! 작은 체크가 쌓여서 큰 자신감이 돼요 🌱';
+  else if (pct >= 30 && pct < 60) cheer = '벌써 3분의 1 넘게 왔어요. 꾸준히 챙기고 있네요 👍';
+  else if (pct >= 60 && pct < 100) cheer = '절반 이상 완료! 목표 병원이 한층 가까워졌어요 ✨';
+  else if (pct === 100) cheer = '모든 로드맵 완주! 정말 멋져요 🎉';
+  $('cheerText').textContent = cheer;
+}
+
+function renderRoad() {
+  const yBox = $('years');
+  yBox.replaceChildren(...[[0,'전체'],[1,'1학년'],[2,'2학년'],[3,'3학년'],[4,'4학년']].map(([v, n]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = n;
+    b.setAttribute('aria-pressed', String(v === yearFilter));
+    b.addEventListener('click', () => {
+      yearFilter = v;
+      storeSet('nm2-year', v);
+      renderRoad();
+    });
+    return b;
+  }));
+
+  const tl = $('timeline');
+  tl.innerHTML = '';
+
+  ROAD.filter(r => !yearFilter || r[0] === yearFilter).forEach(r => {
+    const [y, id, when, title, items] = r;
+    const meta = YEAR_META[y];
+    const keys = allKeysForPeriod(r);
+    const checkedCount = keys.filter(k => done[k]).length;
+    const isAllDone = keys.length > 0 && checkedCount === keys.length;
+
+    const card = document.createElement('article');
+    card.className = `card tl-card ${meta.cls}${isAllDone ? ' done-all' : ''}`;
+
+    const dot = document.createElement('div');
+    dot.className = 'tl-dot';
+    dot.textContent = isAllDone ? '✓' : '';
+    card.appendChild(dot);
+
+    const head = document.createElement('div');
+    head.className = 'tl-head';
+    head.innerHTML = `<div class="tl-head-left"><span class="tag ${meta.tagCls}">${esc(when)}</span><h3>${esc(title)}</h3></div><span class="tl-count">${checkedCount} / ${keys.length}</span>`;
+    card.appendChild(head);
+
+    const countEl = head.querySelector('.tl-count');
+
+    function refreshCardCount() {
+      const ks = allKeysForPeriod(r);
+      const cn = ks.filter(k => done[k]).length;
+      countEl.textContent = `${cn} / ${ks.length}`;
+      const completedNow = ks.length > 0 && cn === ks.length;
+      const wasDone = card.classList.contains('done-all');
+      card.classList.toggle('done-all', completedNow);
+      dot.textContent = completedNow ? '✓' : '';
+      if (completedNow && !wasDone) {
+        burstConfetti();
+        showToast(`${title} 완료! 🎉`);
+      }
+    }
+
+    items.forEach((text, i) => {
+      const k = id + i;
+      const l = document.createElement('label');
+      l.className = 'chk';
+      l.innerHTML = `<input type="checkbox" id="c-${k}"><span>${esc(text)}</span>`;
+      const cb = l.firstElementChild;
+      cb.checked = !!done[k];
+      cb.addEventListener('change', () => {
+        done[k] = cb.checked;
+        storeSet('nm2-done', done);
+        refreshCardCount();
+        updateProgress();
+      });
+      card.appendChild(l);
+    });
+
+    (customTasks[id] || []).forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'custom-task-row';
+      const l = document.createElement('label');
+      l.className = 'chk';
+      l.innerHTML = `<input type="checkbox" id="c-${item.id}"><span>${esc(item.text)} <span class="tag plain" style="font-size:10.5px;padding:0 6px;margin-left:4px">내 할 일</span></span>`;
+      const cb = l.firstElementChild;
+      cb.checked = !!done[item.id];
+      cb.addEventListener('change', () => {
+        done[item.id] = cb.checked;
+        storeSet('nm2-done', done);
+        refreshCardCount();
+        updateProgress();
+      });
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'del-mini';
+      del.textContent = '삭제';
+      del.setAttribute('aria-label', `${item.text} 삭제`);
+      del.addEventListener('click', () => {
+        customTasks[id] = (customTasks[id] || []).filter(x => x.id !== item.id);
+        delete done[item.id];
+        storeSet('nm2-custom', customTasks);
+        storeSet('nm2-done', done);
+        renderRoad();
+        showToast('할 일을 지웠어요');
+      });
+      row.append(l, del);
+      card.appendChild(row);
+    });
+
+    const addBox = document.createElement('div');
+    addBox.className = 'add-task-box';
+    addBox.innerHTML = `<input type="text" placeholder="이 시기에 나만의 할 일 추가..." aria-label="${esc(title)} 할 일 추가"><button type="button">+ 추가</button>`;
+    const inp = addBox.querySelector('input');
+    const addBtn = addBox.querySelector('button');
+    function addCustom() {
+      const val = inp.value.trim();
+      if (!val) return;
+      customTasks[id] = customTasks[id] || [];
+      customTasks[id].push({ id: `u_${id}_${Date.now()}`, text: val });
+      storeSet('nm2-custom', customTasks);
+      renderRoad();
+      showToast('내 할 일을 추가했어요!');
+    }
+    addBtn.addEventListener('click', addCustom);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') addCustom(); });
+    card.appendChild(addBox);
+
+    tl.appendChild(card);
+  });
+
+  updateProgress();
+}
+
+/* Reset Modal */
+$('resetBtn').addEventListener('click', () => { $('resetModal').hidden = false; });
+$('cancelReset').addEventListener('click', () => { $('resetModal').hidden = true; });
+$('resetModal').addEventListener('click', e => { if (e.target === $('resetModal')) $('resetModal').hidden = true; });
+$('confirmReset').addEventListener('click', () => {
+  done = {};
+  check7State = {};
+  storeSet('nm2-done', done);
+  storeSet('nm2-chk7', check7State);
+  $('resetModal').hidden = true;
+  renderRoad();
+  renderCheck7();
+  showToast('체크 상태를 초기화했어요');
+});
+
+/* Tab 2: Hospital Sizes */
+const SIZES = [
+  ['🏛️','상급종합병원','정부 지정 3차 병원','중증 환자, 전문 분야가 세분화, 업무 강도 높음','토익 기준·필기·다단계 면접. 4학년 5월부터','mint'],
+  ['🏨','종합병원','100병상 이상, 필수 진료과 보유','다양한 질환을 폭넓게 경험','병원별 편차 큼. 수시 채용이 많음. 임상 1년 경력이 다음 이직의 발판','sky'],
+  ['🩺','병원·전문병원','30병상 이상','특정 분야(척추, 관절, 산부인과 등) 집중','면접 중심이 많음. 교육체계를 꼭 확인','lav'],
+  ['🌿','요양병원','장기 입원 중심','만성질환·노인 간호, 급성기 술기는 적음','문턱이 낮은 편. 급성기 병원 이직 때 경력 인정 여부 확인','butter'],
+  ['☀️','의원·검진센터','외래 중심','주간 근무가 많음','경력자 선호가 흔함','peach']
+];
+
+$('sizeCards').innerHTML = SIZES.map(([ic, name, scale, work, prep, color]) => `
+  <article class="card size-card">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="size-icon" aria-hidden="true">${ic}</span>
+      <div>
+        <h3>${esc(name)}</h3>
+        <span class="tag ${color}" style="margin-top:3px">${esc(scale)}</span>
+      </div>
+    </div>
+    <dl>
+      <dt>특징</dt><dd>${esc(work)}</dd>
+      <dt>채용·준비</dt><dd>${esc(prep)}</dd>
+    </dl>
+  </article>
+`).join('');
+
+$('sizeT').innerHTML = '<thead><tr><th>구분</th><th>규모</th><th>일의 특징</th><th>채용·준비</th></tr></thead><tbody>' +
+  SIZES.map(([,n,s,w,p]) => `<tr><td><b>${esc(n)}</b></td><td>${esc(s)}</td><td>${esc(w)}</td><td>${esc(p)}</td></tr>`).join('') + '</tbody>';
+
+$('viewCards').addEventListener('click', () => {
+  $('sizeCards').hidden = false; $('sizeTableWrap').hidden = true;
+  $('viewCards').setAttribute('aria-pressed','true'); $('viewTable').setAttribute('aria-pressed','false');
+});
+$('viewTable').addEventListener('click', () => {
+  $('sizeCards').hidden = true; $('sizeTableWrap').hidden = false;
+  $('viewCards').setAttribute('aria-pressed','false'); $('viewTable').setAttribute('aria-pressed','true');
+});
+
+const CHECK7 = [
+  '정규직인지 (인턴·계약직·무기계약직 구분)',
+  '신규 교육(프리셉터) 기간',
+  '근무 형태 (3교대, 야간 횟수)',
+  '간호사 1인당 환자 수',
+  '발령 대기 기간',
+  '기숙사·통근 여건',
+  '1년 내 퇴사율이나 선배 후기'
+];
+let check7State = storeGet('nm2-chk7', {});
+function renderCheck7() {
+  const box = $('check7');
+  box.innerHTML = '';
+  CHECK7.forEach((txt, i) => {
+    const l = document.createElement('label');
+    l.className = 'chk';
+    l.innerHTML = `<input type="checkbox" id="k7-${i}"><span>${esc(txt)}</span>`;
+    const cb = l.firstElementChild;
+    cb.checked = !!check7State[i];
+    cb.addEventListener('change', () => {
+      check7State[i] = cb.checked;
+      storeSet('nm2-chk7', check7State);
+    });
+    box.appendChild(l);
+  });
+}
+
+/* Tab 3: Hospitals */
+// [group, name, loc, region, toeicMin, tosMin, opicMin, noSpeakTest, closeMonth, srcStatus, eng, exam, note, url]
+const OPIC_RANK = { 'IL': 1, 'IM1': 2, 'IM2': 3, 'IM3': 4, 'IH': 5, 'AL': 6 };
+const H = [
+  ['공공·상급','서울대학교병원','서울','수도권',null,null,null,false,6,'NG','공인영어(TOEIC·TOEFL·TEPS) 성적 제출. 최저점은 여러 번 찾아도 확인 못 함','필기 객관식 50문항, 실무면접, 최종면접. 2026년도는 6월 접수, 6월 말 필기','2026년도 면허소지 140명·졸업예정 300명, 블라인드','https://www.snuh.org/about/news/recruit/recruView.do?recruit_id=26069'],
+  ['공공·상급','분당서울대학교병원','경기 성남','수도권',750,null,null,false,12,'NG','토익 750 이상 (언론 보도·합격 후기)','2027년도는 12월 31일 접수 마감, 1월 22일 필기로 보도','블라인드. 인턴 후 정규직 전환 조건은 확인 못 함','https://www.outsourcing.co.kr/news/articleView.html?idxno=204704'],
+  ['공공·상급','충남대학교병원','대전·세종','충청',700,null,null,false,null,'R1','토익 700 또는 동등 성적','필기 60% + 면접 40%, AI 역량검사','247명, 3개월 수습 후 정규직, 대전·세종 통합채용','https://www.cnuh.co.kr'],
+  ['공공·상급','충북대학교병원','충북 청주','충청',600,110,null,false,2,'OK','토익 600 / 토스 110 / NEW TEPS 227 / TOEFL 68 이상 (마감일 기준 2년 이내)','블라인드 채용. 필기·면접 (국가고시형), 인성검사','2027년 신규간호사 블라인드 공고 2월 10~19일 접수 (2026.12.29 게시). 2027 면허 미취득 시 임용 취소','https://nurse-link.co.kr/jobs/40755'],
+  ['공공·상급','부산대학교병원','부산','영남',700,null,null,false,null,'R1','토익 700 + BLS·ACLS·KALS·PALS·KBLS 중 하나 필수','필기와 면접','198명, 부산·울산·경남 지역인재 우대','https://pnuh.recruiter.co.kr'],
+  ['공공·상급','경상국립대학교병원','경남 진주·창원','영남',500,90,'IM1',false,9,'OK','토익 500 / 토스 90 / OPIc IM1','간호학 50문항 50분','졸업예정 312명, 면허소지 90명 이내. 9월 접수, 10월 필기','https://nurse-link.co.kr/jobs/27227'],
+  ['공공·상급','전남대학교병원','광주','호남·강원·제주',600,null,null,true,8,'OLD','2025년 기준: 토익 600 / New TEPS 227 / TOEFL 68 (토스·오픽 불인정)','2025년 기준: 필기(임상간호학) → AI 역량검사 → 면접','2027년도는 8월 7일 접수 마감. 올해 영어 기준은 확인 못 함','https://nurse-link.co.kr/jobs/19527'],
+  ['공공·상급','전북대학교병원','전주','호남·강원·제주',null,null,null,false,null,'NG','2027년 기준 확인 못 함 (2025년 후기에는 토익 600)','필기 시행. 과목·배점은 공고 확인','최신 공고는 병원 채용 페이지에서 확인','https://www.jbuh.co.kr'],
+  ['공공·상급','경북대학교병원','대구','영남',null,null,null,false,5,'NG','확인 못 함','확인 못 함','2027년도 정규직 공고는 4월 20일~5월 4일 접수. 상반기부터 챙겨야 해','https://nurse-link.co.kr/jobs/13100'],
+  ['공공·상급','제주대학교병원','제주','호남·강원·제주',null,null,null,false,10,'NG','확인 못 함','확인 못 함','2027년도 공고는 10월 30일 마감, 정규직으로 게시. 앞선 조사의 무기계약직과 달라서 원문 확인 필요','https://www.jejunuh.co.kr'],
+  ['공공·상급','강원대학교병원','강원 춘천','호남·강원·제주',600,null,null,false,13,'NG','토익 600 (커뮤니티 글 기준)','블라인드. 국시 성적으로 필기를 대체한다는 자료가 있으나 연도 불확실','2027년 신규 143명(1차 조사). 졸업예정자 공고 마감 1월 5일로 게시','https://www.knuh.or.kr'],
+  ['공공·전문','국립암센터','경기 고양','수도권',600,null,null,false,null,'R1','토익 600 (800 이상 최고 배점 사례)','전공 필기 없음, 조직적합성 검사와 면접','320명. 서류에서 교육·어학·경험·자소서 평가','https://www.ncc.re.kr'],
+  ['공공·전문','한국원자력의학원','서울 노원','수도권',600,null,null,false,12,'OK','토익 600 이상 필수','간호학 50문항 (2026.12 필기)','2027년 신규간호사 공개채용','https://www.addto.co.kr/contents/recruitment/2027%EB%85%84-%ED%95%9C%EA%B5%AD%EC%9B%90%EC%9E%90%EB%A0%A5%EC%9D%98%ED%95%99%EC%9B%90-%EC%8B%A0%EA%B7%9C%EA%B0%84%ED%98%B8%EC%82%AC-%EA%B3%B5%EA%B0%9C%EC%B1%84%EC%9A%A9-%EA%B3%B5%EA%B3%A0'],
+  ['공공·전문','보훈병원 (6곳)','서울·부산·광주·대구·대전·인천','수도권',null,null,null,false,10,'OK','영어 최저점·가점은 확인 못 함','간호학 100문항 100분, 필기 60% + 면접 40%, 40% 미만 과락, 블라인드','2027년도는 10월 7일 접수 마감, 11월 1일 필기. 간호직 356명(1차 조사). 한국사 가점은 올해 공고 확인','https://nurse-link.co.kr/jobs/27235'],
+  ['공공·전문','국립중앙의료원','서울','수도권',600,null,null,false,11,'R1','토익 600','필기·블라인드 방식은 확인 못 함','2027년도는 11월 23일 접수 마감, 졸업예정·기졸업 모두','https://nurse-link.co.kr/jobs/33128'],
+  ['민간·상급','서울아산병원','서울','수도권',700,null,null,false,6,'OK','토익 700 또는 동등 성적','조직적합성 검사 포함. 6월 접수','졸업예정·기졸업 모두. 경력이 있어도 신입 처우','https://community.bu.ac.kr/bbs/nurse/918/57116/artclView.do'],
+  ['민간·상급','삼성서울병원','서울','수도권',730,null,null,false,5,'OK','토익 730 또는 동등 성적','직무적성검사(GSAT)→1차→2차 면접→검진','5월 접수, 6월 검사, 7월 면접','https://nursing.snu.ac.kr/board/job-openings?bm=v&bbsidx=157225'],
+  ['민간·상급','세브란스병원 (신촌·강남)','서울','수도권',700,120,'IM1',false,6,'OK','토익 700 / TOEFL 79 / 토스 IM2 / 오픽 IM1','공고에서 확인','졸업예정·기졸업, 경력 별도 인정 안 함. 6월 14일 마감','https://nurse-link.co.kr/jobs/15410'],
+  ['민간·상급','서울성모병원','서울','수도권',700,130,'IM2',false,10,'OK','토익 700 / TOEFL 80 / New TEPS 283 / 토스 130 / 오픽 IM2','서류→인적성·필기→구술면접','2027 공고는 졸업예정자 대상, 10월 7일 마감','https://nurse-link.co.kr/jobs/28055'],
+  ['공공·상급','양산부산대학교병원','경남 양산','영남',null,null,null,false,null,'OK','어학 기준은 해당 연도 공고 확인','블라인드 공개채용 (서류·필기·면접)','상급종합병원. 2026년도 간호직 신규 블라인드 공개채용 진행','https://pnuyh.recruiter.co.kr/career/jobs/108671'],
+  ['공공·상급','칠곡경북대학교병원','대구 북구','영남',null,null,null,false,null,'NG','해당 연도 공식 공고 확인 필요','국립대병원 분원 블라인드 채용 (세부 전형 공고 확인)','상급종합병원 (경북대병원 분원)','https://campusdown.com/hospital'],
+  ['공공·상급','화순전남대학교병원','전남 화순','호남·강원·제주',null,null,null,false,null,'NG','해당 연도 공식 공고 확인 필요','국립대병원 분원 블라인드 채용 (세부 전형 공고 확인)','상급종합병원 (전남대병원 분원, 암 특성화)','https://campusdown.com/hospital'],
+  ['공공·전문','국민건강보험 일산병원','경기 고양','수도권',650,null,null,false,8,'OK','토익 650 / TOEFL 74 / TEPS 520 / NEW TEPS 280 이상','서류~면접 전면 블라인드 채용','종합병원. 2027년도 8월 마감 공고 기준 (기졸업·응시자격 연도별 확인 필수)','https://nurse-link.co.kr/jobs/19673'],
+  ['공공·전문','서울특별시 보라매병원','서울 동작','수도권',null,null,null,false,null,'OK','TOEIC·TEPS 성적표 제출 (최저점 공고 확인)','블라인드 직원채용, 간호학 필기 시행','종합병원. 2026년도 간호직 200명(2027.2 졸예·기졸업)','https://www.joongbu.ac.kr/board.es?mid=c80405000000&bid=0087&list_no=341537&act=view'],
+  ['공공·전문','서울특별시 서울의료원','서울 중랑','수도권',null,null,null,false,null,'NG','합격 후기상 성적·토익 미반영 언급 (공고 재확인 필요)','블라인드 채용','종합병원급 서울시 공공병원. 서류 블라인드 위배 여부 주의','https://nurse-link.co.kr/community/successstory/126530606'],
+  ['공공·전문','동남권원자력의학원','부산 기장','영남',null,null,null,false,8,'OK','공인영어 기준 점수 이상 (공고 기준표 확인)','블라인드 채용 (서류·면접). 편견 유발 인적사항 기재 금지','2027년 신규간호사 8월 31일 마감. 별정직 입사 후 T/O 발생 시 순차 정규직 전환','https://nurse-link.co.kr/jobs/20287'],
+  ['공공·전문','근로복지공단 소속병원 (인천·창원·순천·대전 등)','전국 (인천·창원·순천·대전 등)','수도권',null,null,null,false,12,'NG','어학 기준은 병원·연도별 공고 확인','공공기관 블라인드 채용','종합병원급 산하 병원. 2027 신규(졸예·기졸) 12월 말 접수 게시','https://nurse-link.co.kr/community/ing/139536397'],
+  ['지방의료원','인천광역시의료원','인천 동구','수도권',null,null,null,false,null,'NG','해당 연도 공고 확인 필요','블라인드 자기소개서·장학생/정규직 채용','인천시 대표 공공 종합병원. 지도교수 추천서 등 서류 확인','https://nurse-link.co.kr/community/successstory/133749694'],
+  ['지방의료원','경기도의료원 (수원·의정부·파주·이천·안성·포천)','경기 전역','수도권',null,null,null,false,null,'NG','지점별 채용공고 확인 필요','블라인드 채용 (지방의료원)','경기도 산하 공공병원 6곳. 병원별 병상·임상 규모 확인 후 지원','https://nurse-link.co.kr/community/job_talk/124030771'],
+  ['지방의료원','부산의료원','부산 연제','영남',null,null,null,false,null,'NG','해당 연도 공고 확인 필요','블라인드 채용 (지방의료원)','부산시 대표 공공 종합병원','https://nurse-link.co.kr/community/job_talk/124030771'],
+  ['지방의료원','대구의료원','대구 서구','영남',null,null,null,false,12,'OK','해당 연도 공고 확인 필요','간호사 면허(예정) + 교대·야간근무 가능자','2027년 신규간호사(졸예·기졸) 12월 마감','https://nurse-link.co.kr/jobs/37219'],
+  ['지방의료원','군산의료원','전북 군산','호남·강원·제주',null,null,null,false,null,'NG','해당 연도 공고 확인 필요','지방의료원 신규간호사(졸예·기졸) 채용','전북권 대표 공공 종합병원','https://nurse-link.co.kr/community/interviewstory/128828336'],
+  ['민간·상급','순천향대학교 부천병원','경기 부천','수도권',null,null,null,false,null,'NG','해당 연도 공식 채용 페이지 확인','민간 상급종합병원 공채','상급종합병원 (부천·경기 서부권)','https://campusdown.com/hospital']
+];
+
+const SRC_BADGE = {
+  OK: '<span class="tag">공고 확인</span>',
+  R1: '<span class="tag sky">1차 조사</span>',
+  OLD: '<span class="tag butter">지난 기준</span>',
+  NG: '<span class="tag peach">확인 필요</span>'
+};
+
+let hf = '전체';
+const savedMe = storeGet('nm2-me', storeGet('nm-me', {}));
+
+function getUserLang() {
+  const type = $('langType').value || 'toeic';
+  if (type === 'toeic') return { type, val: +$('toeic').value || 0 };
+  if (type === 'tos') return { type, val: +$('tosLevel').value || 0 };
+  return { type, val: $('opicLevel').value || '' };
+}
+
+function evalHospitalLang(h) {
+  const u = getUserLang();
+  const [,,,, tMin, tosMin, opicMin, noSpeak] = h;
+  if (!u.val) return 'none';
+  if (u.type === 'toeic') {
+    if (!tMin) return 'unknown';
+    return u.val >= tMin ? 'pass' : 'fail';
+  }
+  if (noSpeak) return 'not_accepted';
+  if (u.type === 'tos') {
+    if (!tosMin) return 'unknown';
+    return u.val >= tosMin ? 'pass' : 'fail';
+  }
+  if (u.type === 'opic') {
+    if (!opicMin) return 'unknown';
+    return (OPIC_RANK[u.val] || 0) >= (OPIC_RANK[opicMin] || 99) ? 'pass' : 'fail';
+  }
+  return 'unknown';
+}
+
+function renderHosp() {
+  $('hFilter').replaceChildren(...['전체','공공·상급','공공·전문','지방의료원','민간·상급'].map(n => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = n;
+    b.setAttribute('aria-pressed', String(n === hf));
+    b.addEventListener('click', () => { hf = n; renderHosp(); });
+    return b;
+  }));
+
+  const q = $('hSearch').value.trim().toLowerCase();
+  const reg = $('hRegion').value;
+  const sort = $('hSort').value;
+  const onlyPass = $('onlyPass').checked;
+  const onlyFav = $('onlyFav').checked;
+  $('onlyPassWrap').classList.toggle('active', onlyPass);
+  $('onlyFavWrap').classList.toggle('active', onlyFav);
+
+  let list = H.filter(h => {
+    if (hf !== '전체' && h[0] !== hf) return false;
+    if (reg !== '전체' && h[3] !== reg) {
+      // 보훈병원(전국 6곳)은 어느 지역 필터에서나 참고로 표시
+      if (!((h[1].includes('보훈병원') || h[1].includes('근로복지공단')) && reg !== '전체')) return false;
+    }
+    if (q) {
+      const hay = `${h[1]} ${h[2]} ${h[10]} ${h[11]} ${h[12]}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (onlyPass && evalHospitalLang(h) !== 'pass') return false;
+    if (onlyFav && !tracker[h[1]]) return false;
+    return true;
+  });
+
+  if (sort === 'toeic-asc') {
+    list = list.slice().sort((a, b) => (a[4] ?? 9999) - (b[4] ?? 9999));
+  } else if (sort === 'toeic-desc') {
+    list = list.slice().sort((a, b) => (b[4] ?? -1) - (a[4] ?? -1));
+  } else if (sort === 'month-asc') {
+    list = list.slice().sort((a, b) => (a[8] ?? 99) - (b[8] ?? 99));
+  }
+
+  $('hCountText').textContent = `${list.length}곳 표시 중`;
+  const box = $('hList');
+  if (!list.length) {
+    box.innerHTML = `<div class="empty-state">조건에 맞는 병원이 없어요.<br><span class="sub">필터를 완화하거나 <b>내 현황</b> 탭에서 어학 점수를 먼저 입력해 보세요.</span></div>`;
+    return;
+  }
+
+  box.innerHTML = '';
+  list.forEach(h => {
+    const [g, name, loc,, tMin,,,, closeM, src, eng, exam, note, url] = h;
+    const status = evalHospitalLang(h);
+    let statusBadge = '';
+    if (status === 'pass') statusBadge = '<span class="tag" style="background:var(--mint);color:#fff">기준 충족</span>';
+    else if (status === 'fail') statusBadge = '<span class="tag peach">점수 부족</span>';
+    else if (status === 'not_accepted') statusBadge = '<span class="tag peach">스피킹 불인정</span>';
+
+    const mLabel = closeM ? (closeM === 13 ? '1월 마감' : `${closeM}월 마감`) : '';
+    const d = document.createElement('details');
+    d.className = 'card';
+    d.innerHTML = `
+      <summary>
+        <div class="sum-left">
+          <div class="sum-title">
+            <h3>${esc(name)}</h3>
+            ${statusBadge}
+          </div>
+          <div class="sum-tags">
+            <span class="tag lav">${esc(g)}</span>
+            <span class="tag plain">${esc(loc)}</span>
+            ${tMin ? `<span class="tag sky">토익 ${tMin}+</span>` : ''}
+            ${mLabel ? `<span class="tag butter">${esc(mLabel)}</span>` : ''}
+            ${SRC_BADGE[src]}
+          </div>
+        </div>
+        <div class="sum-right">
+          <button type="button" class="fav-btn${tracker[name] ? ' active' : ''}" aria-pressed="${!!tracker[name]}">${tracker[name] ? '❤️ 찜함' : '♡ 찜'}</button>
+          <span class="chev" aria-hidden="true">▾</span>
+        </div>
+      </summary>
+      <div class="hosp-body">
+        <dl>
+          <dt>영어·자격</dt><dd>${esc(eng)}</dd>
+          <dt>전형</dt><dd>${esc(exam)}</dd>
+          <dt>특이사항</dt><dd>${esc(note)}</dd>
+          <dt>링크</dt><dd><a href="${esc(url)}" target="_blank" rel="noopener">채용·근거 페이지 열기 ↗</a></dd>
+        </dl>
+      </div>
+    `;
+    const favBtn = d.querySelector('.fav-btn');
+    favBtn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleFav(name);
+    });
+    box.appendChild(d);
+  });
+}
+
+['hSearch'].forEach(id => $(id).addEventListener('input', renderHosp));
+['hRegion','hSort','onlyPass','onlyFav'].forEach(id => $(id).addEventListener('change', () => {
+  if (id === 'onlyPass' && $('onlyPass').checked && !getUserLang().val) {
+    showToast('내 현황 탭에서 어학 점수를 입력하면 바로 걸러볼 수 있어요!');
+  }
+  renderHosp();
+}));
+
+/* Tab 4: Other Careers */
+const O = [
+  ['간호직 공무원 (8급)',true,null,'간호사 면허, 공개경쟁 필기·면접','보건소 등에서 감염병·건강증진 업무','국어·영어·한국사·간호관리·지역사회간호 (인천시 기준, 그해 공고 확인)','NG'],
+  ['보건진료 전담공무원',false,null,'간호사·조산사 면허와 직무교육. 선발 조건은 지자체 확인','의료취약지역 보건진료소 근무','지자체 채용공고 확인','NG'],
+  ['건강보험심사평가원 심사직',false,null,'면허 후 종합병원급 이상 임상 또는 심사 경력 1년 이상','진료비 심사·평가','임상 1년 + NCS 필기, 컴퓨터 활용','OK'],
+  ['국민건강보험공단 (건강직·요양직)',null,null,'자격요건을 확인 못 함','장기요양 인정조사, 건강관리','NCS, 그해 공고 확인','NG'],
+  ['소방 구급대원 (경력경쟁)',false,40,'간호사 면허 + 2년 이상 관련 경력. 응시연령 상한 40세','119 구급 현장','응급실·중환자실 경력, 체력시험, 운전면허 요건 확인','NG'],
+  ['간호장교 (전문사관)',true,29,'면허 취득(예정) 학사, 임관일 만 20~29세 (제대군인은 최대 32세)','군병원 간호','필기·체력·면접, 해당 연도 모집요강','NG'],
+  ['산업간호사·보건관리자',true,null,'간호사는 법령상 보건관리자 자격 있음. 실제 채용은 임상경력 선호가 많음','사업장 건강관리, 보건교육, 작업환경 관리','산업보건 관심, 문서 작성, BLS','OK'],
+  ['정신건강간호사 (2급)',true,null,'면허 후 수련기관에서 1년 수련','정신건강복지센터, 정신의료기관','수련기관 모집 (보통 3월 시작)','OK'],
+  ['방문간호 (장기요양)',false,null,'간호업무 경력 2년 이상','가정 방문 간호','임상경력, 운전이 유리','OK'],
+  ['임상시험 CRC / CRA',true,null,'면허와 임상경력 선호. 공고마다 다름','임상시험 진행·모니터링','영어, 문서·데이터 관리, 관련 교육','NG'],
+  ['보험심사·보험회사 (심사·언더라이팅)',false,null,'임상경력 요구가 일반적','청구 심사, 계약 심사','임상경력, 컴퓨터 활용','NG'],
+  ['검진센터·혈액원·복지시설',true,null,'기관별로 다름. 혈액원은 대한적십자사 공고','검진, 헌혈 문진·채혈, 시설 건강관리','채혈·상담 역량','NG'],
+  ['국립법무병원 등 국가기관 간호직',null,null,'경력경쟁채용 공고마다 자격이 달라','교정·법무 분야 간호','나라일터 공고 확인','NG']
+];
+let of = '전체';
+function renderOther() {
+  const age = +$('gradAge').value || 0;
+  $('oFilter').replaceChildren(...['전체','신입 지원 가능','경력 필요','나이 제한 있음'].map(n => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = n;
+    b.setAttribute('aria-pressed', String(n === of));
+    b.addEventListener('click', () => { of = n; renderOther(); });
+    return b;
+  }));
+
+  const list = O.filter(o =>
+    of === '전체' ||
+    (of === '신입 지원 가능' && o[1] === true) ||
+    (of === '경력 필요' && o[1] === false) ||
+    (of === '나이 제한 있음' && o[2])
+  );
+  $('oCountText').textContent = `(${list.length}개 표시)`;
+
+  $('oList').innerHTML = list.map(([n, nw, max, req, job, prep, src]) => {
+    const badgeNew = nw === true ? '<span class="tag">신입 가능</span>' : nw === false ? '<span class="tag lav">경력·추가과정</span>' : '<span class="tag plain">공고별 상이</span>';
+    const badgeAge = max ? `<span class="tag butter">${max}세 상한</span>` : '';
+    const ageWarn = (max && age > max) ? '<span class="tag peach">입력 나이 제한 주의</span>' : '';
+    return `
+      <article class="card">
+        <h3>${esc(n)}</h3>
+        <div class="sum-tags">${badgeNew}${badgeAge}${ageWarn}${SRC_BADGE[src]}</div>
+        <dl>
+          <dt>지원 조건</dt><dd>${esc(req)}</dd>
+          <dt>하는 일</dt><dd>${esc(job)}</dd>
+          <dt>준비</dt><dd>${esc(prep)}</dd>
+        </dl>
+      </article>
+    `;
+  }).join('');
+}
+
+/* Tab 5: Me */
+const FORM_IDS = ['gpa','langType','toeic','tosLevel','opicLevel','toeicD','blsD','log','gradAge'];
+function syncLangInputs() {
+  const t = $('langType').value || 'toeic';
+  $('langScoreField').hidden = t !== 'toeic';
+  $('tosField').hidden = t !== 'tos';
+  $('opicField').hidden = t !== 'opic';
+}
+FORM_IDS.forEach(id => {
+  if (savedMe[id] != null) $(id).value = savedMe[id];
+  const evt = $(id).tagName === 'SELECT' ? 'change' : 'input';
+  $(id).addEventListener(evt, () => {
+    savedMe[id] = $(id).value;
+    storeSet('nm2-me', savedMe);
+    if (id === 'langType') syncLangInputs();
+    if (id === 'gradAge') renderOther();
+    renderResult();
+    renderHosp();
+  });
+});
+syncLangInputs();
+
+function parseMonth(m) {
+  if (!m || !/^\d{4}-\d{2}$/.test(m)) return null;
+  const [y, mm] = m.split('-').map(Number);
+  return y * 12 + (mm - 1);
+}
+function fmtPlus2(m) {
+  const [y, mm] = m.split('-').map(Number);
+  return `${y + 2}년 ${mm}월`;
+}
+
+function renderResult() {
+  const g = parseFloat($('gpa').value);
+  const u = getUserLang();
+  const td = $('toeicD').value;
+  const bd = $('blsD').value;
+  const tiles = [];
+
+  if (!isNaN(g) && g > 0) {
+    let cls = 'ok', title = '기초 다지기 구간', note = '전공 기초를 다지며 3.5 이상을 노려봐요.';
+    if (g >= 4.2) { cls = 'ok'; title = '상위권 목표 달성! 🌟'; note = '지금 페이스를 잘 유지하면 좋아요.'; }
+    else if (g >= 4.0) { cls = 'ok'; title = '우수권 (4.0 이상) ✨'; note = `4.2까지 ${(4.2 - g).toFixed(2)} 남았어요.`; }
+    else if (g >= 3.5) { cls = 'warn'; title = '안정권 (3.5 이상)'; note = `4.0까지 ${(4.0 - g).toFixed(2)} 남았어요.`; }
+    else { cls = 'danger'; title = '집중 관리 구간'; note = `3.5까지 ${(3.5 - g).toFixed(2)} 남았어요.`; }
+    tiles.push(`<div class="status-tile ${cls}"><div class="st-k">누적 학점</div><div class="st-v">${g.toFixed(2)} / 4.5</div><div class="st-n">${title} · ${note}</div></div>`);
+  }
+
+  // Expiry check against 2029-05 (4학년 상반기 시작) and 2030-02 (졸업)
+  const SPRING_29 = 2029 * 12 + 4; // 2029년 5월
+  const GRAD_30 = 2030 * 12 + 1;   // 2030년 2월
+
+  if (td) {
+    const expIdx = parseMonth(td) + 24;
+    let cls = 'ok', note = '졸업(2030.2)까지 넉넉하게 유효해요.';
+    if (expIdx < SPRING_29) { cls = 'danger'; note = '⚠️ 4학년 상반기 지원(2029.5) 전에 만료돼요!'; }
+    else if (expIdx < GRAD_30) { cls = 'warn'; note = '상반기 지원엔 유효하지만 졸업 전 만료돼요.'; }
+    tiles.push(`<div class="status-tile ${cls}"><div class="st-k">어학 성적 유효기간</div><div class="st-v">약 ${fmtPlus2(td)}까지</div><div class="st-n">${note}</div></div>`);
+  }
+
+  if (bd) {
+    const expIdx = parseMonth(bd) + 24;
+    let cls = 'ok', note = '졸업(2030.2)까지 갱신 여유가 있어요.';
+    if (expIdx < SPRING_29) { cls = 'danger'; note = '⚠️ 4학년 상반기 지원 전에 갱신이 필요해요!'; }
+    else if (expIdx < GRAD_30) { cls = 'warn'; note = '하반기·입사 전 갱신 일정을 미리 챙기세요.'; }
+    tiles.push(`<div class="status-tile ${cls}"><div class="st-k">BLS 유효기간</div><div class="st-v">약 ${fmtPlus2(bd)}까지</div><div class="st-n">${note}</div></div>`);
+  }
+
+  let matchHtml = '';
+  if (u.val) {
+    const pass = [], fail = [], notAcc = [], unknown = [];
+    H.forEach(h => {
+      const st = evalHospitalLang(h);
+      if (st === 'pass') pass.push(h);
+      else if (st === 'fail') fail.push(h);
+      else if (st === 'not_accepted') notAcc.push(h);
+      else unknown.push(h);
+    });
+    const labelMap = { toeic: `토익 ${u.val}`, tos: `토스 ${u.val}점`, opic: `OPIc ${u.val}` };
+    const unitNote = u.type === 'toeic'
+      ? '지원 자격의 최저점만 비교한 결과라 합격 가능성은 아니에요.'
+      : '스피킹 점수를 공고에서 명시한 곳만 직접 비교했어요. (다른 병원은 해당 연도 환산표 확인 필요)';
+
+    matchHtml = `
+      <div class="card match-box">
+        <div class="row between" style="margin:0">
+          <h3 style="font-size:17px">🎯 ${esc(labelMap[u.type])} 기준 병원 비교</h3>
+          <span class="tag">${pass.length}곳 충족</span>
+        </div>
+        <p style="margin-top:8px;font-size:13.5px;font-weight:600;color:var(--mint-ink)">기준을 넘는 곳 (${pass.length})</p>
+        <div class="match-pills">${pass.length ? pass.map(h => `<span class="tag">${esc(h[1])}</span>`).join('') : '<span class="sub">아직 충족하는 곳이 없어요.</span>'}</div>
+        ${fail.length ? `<p style="margin-top:10px;font-size:13.5px;font-weight:600;color:var(--peach-ink)">조금 더 필요한 곳 (${fail.length})</p><div class="match-pills">${fail.map(h => `<span class="tag peach">${esc(h[1])}</span>`).join('')}</div>` : ''}
+        ${notAcc.length ? `<p style="margin-top:10px;font-size:13.5px;font-weight:600;color:var(--butter-ink)">스피킹 성적 불인정 참고 (${notAcc.length})</p><div class="match-pills">${notAcc.map(h => `<span class="tag butter">${esc(h[1])}</span>`).join('')}</div>` : ''}
+        <p class="sub" style="margin-top:10px">${unitNote} 확인 수준은 <b>병원별 조건</b> 탭에서 볼 수 있어요.</p>
+      </div>
+    `;
+  }
+
+  $('result').innerHTML = (tiles.length || matchHtml)
+    ? (tiles.length ? `<div class="status-grid">${tiles.join('')}</div>` : '') + matchHtml
+    : '<div class="card soft-lav"><p class="sub" style="margin:0;text-align:center">위에 학점·어학 점수·취득 연월을 입력하면 병원 기준과 유효기간을 한눈에 비교해 드릴게요 ✨</p></div>';
+}
+
+/* Template buttons for Experience Log */
+const LOG_TPLS = {
+  실습: `[날짜] 실습 사례 (병동/과)\n- 상황: \n- 내가 한 행동: \n- 결과: \n- 배운 점: `,
+  봉사: `[날짜] 동아리·봉사 활동\n- 역할: \n- 내가 한 행동: \n- 결과·변화: \n- 배운 점: `,
+  협업: `[날짜] 갈등·협업 경험\n- 상황: \n- 소통·해결 과정: \n- 결과: \n- 배운 점: `
+};
+document.querySelectorAll('.tpl-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const t = LOG_TPLS[btn.dataset.tpl];
+    const log = $('log');
+    log.value = (log.value.trim() ? log.value.trimEnd() + '\n\n' : '') + t;
+    savedMe.log = log.value;
+    storeSet('nm2-me', savedMe);
+    log.focus();
+    showToast('템플릿을 넣었어요!');
+  });
+});
+
+/* Copy with fallback */
+$('copy').addEventListener('click', async () => {
+  const txt = $('log').value;
+  if (!txt.trim()) { showToast('먼저 복사할 내용을 적어주세요'); return; }
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast('경험 기록을 복사했어요! 📋');
+  } catch (e) {
+    try {
+      $('log').select();
+      document.execCommand('copy');
+      showToast('경험 기록을 복사했어요! 📋');
+    } catch (err) {
+      showToast('자동 복사에 실패했어요. 선택된 글을 직접 복사해 주세요.');
+    }
+  }
+});
+
+
+/* D-Day Counter */
+const DDAYS = [
+  { label: '어학 점수 목표', date: '2029-02-28', cls: 'mint' },
+  { label: '4학년 상반기 접수', date: '2029-04-01', cls: 'lav' },
+  { label: '국시·졸업 시즌', date: '2030-01-20', cls: '' }
+];
+function renderDdays() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  $('ddayStrip').innerHTML = DDAYS.map(d => {
+    const [y, m, day] = d.date.split('-').map(Number);
+    const target = new Date(y, m - 1, day);
+    const diff = Math.round((target - today) / 86400000);
+    const badge = diff > 0 ? `D-${diff}` : diff === 0 ? 'D-Day!' : `D+${Math.abs(diff)}`;
+    return `<span class="dday-pill ${d.cls}"><span>${esc(d.label)}</span><span class="dd-badge">${badge}</span></span>`;
+  }).join('');
+}
+
+/* Favorites & Application Tracker Board */
+// tracker = { [hospitalName]: { status, deadline, memo, custom?: true } }
+let tracker = storeGet('nm2-tracker', {});
+const TRACK_STATUSES = ['관심','지원 예정','서류 접수','필기·AI역량','면접','최종 합격','아쉬움'];
+
+function toggleFav(name) {
+  if (tracker[name]) {
+    delete tracker[name];
+    showToast(`${name} 찜을 해제했어요`);
+  } else {
+    const matched = H.find(h => h[1] === name);
+    const deadlineHint = matched && matched[8] ? (matched[8] === 13 ? '1월 마감(참고)' : `${matched[8]}월 마감(참고)`) : '';
+    tracker[name] = { status: '관심', deadline: deadlineHint, memo: '' };
+    showToast(`❤️ ${name}을 지원 보드에 담았어요!`);
+  }
+  storeSet('nm2-tracker', tracker);
+  renderHosp();
+  renderBoard();
+}
+
+function renderBoard() {
+  const names = Object.keys(tracker);
+  const countBy = st => names.filter(n => tracker[n].status === st).length;
+  $('boardStats').innerHTML = [
+    ['전체 관심·지원', names.length, ''],
+    ['지원 예정', countBy('지원 예정'), 'lav'],
+    ['서류·필기 진행', countBy('서류 접수') + countBy('필기·AI역량'), 'butter'],
+    ['면접', countBy('면접'), 'butter'],
+    ['최종 합격 🎉', countBy('최종 합격'), 'peach']
+  ].map(([label, num, cls]) => `<div class="mini-stat ${cls}"><div class="ms-n">${num}</div><div class="ms-l">${label}</div></div>`).join('');
+
+  const box = $('boardList');
+  if (!names.length) {
+    box.innerHTML = `<div class="empty-state" style="grid-column:1/-1">아직 찜한 병원이 없어요.<br><span class="sub"><b>병원별 조건</b> 탭에서 관심 있는 병원의 <b>♡ 찜</b>을 누르거나 위에서 직접 추가해 보세요!</span></div>`;
+    return;
+  }
+
+  box.innerHTML = '';
+  names.forEach(name => {
+    const item = tracker[name];
+    const hData = H.find(h => h[1] === name);
+    const card = document.createElement('article');
+    card.className = 'card track-card';
+    card.innerHTML = `
+      <div class="track-card-head">
+        <div>
+          <h3>${esc(name)}</h3>
+          <div class="sum-tags" style="margin-top:4px">
+            ${hData ? `<span class="tag plain">${esc(hData[2])}</span>${hData[4] ? `<span class="tag sky">토익 ${hData[4]}+</span>` : ''}` : '<span class="tag lav">직접 추가</span>'}
+          </div>
+        </div>
+        <button type="button" class="del-mini" aria-label="${esc(name)} 삭제">제거</button>
+      </div>
+      <div class="track-row">
+        <div>
+          <label class="sub" style="display:block;font-size:11.5px;margin-bottom:3px">진행 상태</label>
+          <select class="tr-status" aria-label="${esc(name)} 진행 상태">
+            ${TRACK_STATUSES.map(st => `<option value="${st}"${item.status === st ? ' selected' : ''}>${st}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="sub" style="display:block;font-size:11.5px;margin-bottom:3px">마감·일정 메모</label>
+          <input type="text" class="tr-date" value="${esc(item.deadline || '')}" placeholder="예: 2029-05-20" aria-label="${esc(name)} 마감 메모">
+        </div>
+      </div>
+      <div>
+        <input type="text" class="tr-memo track-memo" value="${esc(item.memo || '')}" placeholder="특이사항·면접 복기·궁금한 점 메모..." aria-label="${esc(name)} 메모">
+      </div>
+    `;
+    card.querySelector('.del-mini').addEventListener('click', () => {
+      delete tracker[name];
+      storeSet('nm2-tracker', tracker);
+      renderBoard();
+      renderHosp();
+      showToast(`${name}을 보드에서 뺐어요`);
+    });
+    card.querySelector('.tr-status').addEventListener('change', e => {
+      tracker[name].status = e.target.value;
+      storeSet('nm2-tracker', tracker);
+      renderBoard();
+      if (e.target.value === '최종 합격') {
+        burstConfetti();
+        showToast(`🎉 ${name} 최종 합격 축하해요!`);
+      }
+    });
+    card.querySelector('.tr-date').addEventListener('input', e => {
+      tracker[name].deadline = e.target.value;
+      storeSet('nm2-tracker', tracker);
+    });
+    card.querySelector('.tr-memo').addEventListener('input', e => {
+      tracker[name].memo = e.target.value;
+      storeSet('nm2-tracker', tracker);
+    });
+    box.appendChild(card);
+  });
+}
+
+$('addHospBtn').addEventListener('click', () => {
+  const name = $('newHospName').value.trim();
+  if (!name) { showToast('병원명을 입력해 주세요'); $('newHospName').focus(); return; }
+  tracker[name] = {
+    status: $('newHospStatus').value || '관심',
+    deadline: $('newHospDate').value.trim(),
+    memo: '',
+    custom: true
+  };
+  storeSet('nm2-tracker', tracker);
+  $('newHospName').value = '';
+  $('newHospDate').value = '';
+  renderBoard();
+  renderHosp();
+  showToast(`${name}을 지원 보드에 추가했어요!`);
+});
+$('newHospName').addEventListener('keydown', e => { if (e.key === 'Enter') $('addHospBtn').click(); });
+
+/* Readiness Checklist (Vaccination, Certs, Docs) */
+const READY_GROUPS = [
+  ['v', '예방접종·건강검진', 'peach', [
+    'B형간염 항체 검사 / 접종 확인',
+    'MMR (홍역·유행성이하선염·풍진)',
+    '수두 항체 / 접종 확인',
+    'Tdap (파상풍·디프테리아·백일해)',
+    '인플루엔자 예방접종 (매년)',
+    '잠복결핵 검사 / 흉부 X-ray',
+    '입사용 채용 건강검진 확인'
+  ]],
+  ['q', '자격·필수 확인', 'lav', [
+    'BLS Provider 취득 (유효기간 2년)',
+    '한국사능력검정시험 (공공·보훈 우대)',
+    '학과 간호교육 인증평가 여부 확인',
+    '컴퓨터 활용(문서·표) 기초 익히기',
+    '졸업 전 봉사활동 시간·증빙 점검'
+  ]],
+  ['d', '지원·면허 서류', 'sky', [
+    '성적증명서 (국문/영문 확인)',
+    '졸업예정증명서 발급 방법 확인',
+    '공인어학 성적표 원본 확인',
+    '봉사활동 확인서 출력·보관',
+    '주민등록초본 등 공고 요구 서류',
+    '면허 발급용 의사진단서 일정 확인'
+  ]]
+];
+let readyState = storeGet('nm2-ready', {});
+function renderReady() {
+  const allKeys = READY_GROUPS.flatMap(([gid,,,items]) => items.map((_, i) => gid + i));
+  const doneN = allKeys.filter(k => readyState[k]).length;
+  $('readyCount').textContent = `${doneN} / ${allKeys.length}`;
+
+  const grid = $('readyGrid');
+  grid.innerHTML = '';
+  READY_GROUPS.forEach(([gid, title, color, items]) => {
+    const c = document.createElement('div');
+    c.className = 'card ready-card';
+    const gDone = items.filter((_, i) => readyState[gid + i]).length;
+    c.innerHTML = `<div class="ready-head"><span class="tag ${color}">${esc(title)}</span><span class="sub" style="font-variant-numeric:tabular-nums">${gDone}/${items.length}</span></div>`;
+    items.forEach((txt, i) => {
+      const k = gid + i;
+      const l = document.createElement('label');
+      l.className = 'chk';
+      l.innerHTML = `<input type="checkbox" id="rd-${k}"><span>${esc(txt)}</span>`;
+      const cb = l.firstElementChild;
+      cb.checked = !!readyState[k];
+      cb.addEventListener('change', () => {
+        readyState[k] = cb.checked;
+        storeSet('nm2-ready', readyState);
+        renderReady();
+      });
+      c.appendChild(l);
+    });
+    grid.appendChild(c);
+  });
+}
+
+/* JSON Backup / Restore / Print */
+$('exportBtn').addEventListener('click', () => {
+  const payload = {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    done,
+    customTasks,
+    check7State,
+    tracker,
+    readyState,
+    savedMe
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dt = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `간호사_취업_로드맵_백업_${dt}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('백업 파일을 저장했어요! 💾');
+});
+
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (typeof data !== 'object' || !data) throw new Error('invalid');
+      if (data.done && typeof data.done === 'object') { done = data.done; storeSet('nm2-done', done); }
+      if (data.customTasks && typeof data.customTasks === 'object') { customTasks = data.customTasks; storeSet('nm2-custom', customTasks); }
+      if (data.check7State && typeof data.check7State === 'object') { check7State = data.check7State; storeSet('nm2-chk7', check7State); }
+      if (data.tracker && typeof data.tracker === 'object') { tracker = data.tracker; storeSet('nm2-tracker', tracker); }
+      if (data.readyState && typeof data.readyState === 'object') { readyState = data.readyState; storeSet('nm2-ready', readyState); }
+      if (data.savedMe && typeof data.savedMe === 'object') {
+        Object.assign(savedMe, data.savedMe);
+        storeSet('nm2-me', savedMe);
+        FORM_IDS.forEach(id => { if (savedMe[id] != null) $(id).value = savedMe[id]; });
+        syncLangInputs();
+      }
+      renderRoad(); renderCheck7(); renderHosp(); renderBoard(); renderOther(); renderReady(); renderResult();
+      showToast('백업 데이터를 성공적으로 불러왔어요! ✨');
+    } catch (err) {
+      showToast('백업 파일을 읽지 못했어요. 올바른 .json 파일인지 확인해 주세요.');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+$('printBtn').addEventListener('click', () => {
+  showToast('인쇄 화면에서 "PDF로 저장"을 선택할 수 있어요!');
+  setTimeout(() => window.print(), 250);
+});
+
+/* Init */
+renderDdays();
+renderRoad();
+renderCheck7();
+renderHosp();
+renderBoard();
+renderOther();
+renderReady();
+renderResult();
+showTab(location.hash.slice(1));
+</script>
+</body>
+</html>

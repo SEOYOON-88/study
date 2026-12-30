@@ -19,8 +19,7 @@
 ## swwu-diary
 수원여자대학교 간호학과 학습 다이어리 (설치형 웹앱)
 
-- 파일: `index.html`, `manifest.json`, `sw.js`(오프라인 캐시), `icon.svg`, `icon-*.png`
+- 파일: `index.html`, `manifest.json`, `roadmap.html`(취업 로드맵), `sw.js`(오프라인 캐시), `icon.svg`, `icon-*.png`
 - 기록은 사용하는 브라우저에 저장됩니다.
 - 아래 설정에 본인의 Gemini API 키를 저장하면 PDF·사진 강의계획서를 바로 정리합니다. 키는 그 기기에만 저장됩니다.
-- claude.ai 페이지로 게시하면 `cloud.js`가 켜져 강의계획서 AI 정리와 기기 간 저장 공유가 동작합니다.
 - 홈 화면에 설치하려면 HTTPS 주소에 올려서 열어야 합니다.
