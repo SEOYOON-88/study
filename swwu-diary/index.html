@@ -12,6 +12,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-180.png" />
   <title>간호 학습 다이어리 · 수원여자대학교 간호학과</title>
+  <meta name="claude:search" content="수원여자대학교 간호학과 2·3·4학년용 다꾸 모양 학습 다이어리입니다. 달력, 시간표, 과목·학점, 과제, 교수님 연락처, 복습 카드, 실습·국시를 관리하고 강의계획서를 올려 자동 정리합니다.">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -60,6 +61,7 @@
 
     /* Top diary cover header */
     header {
+      padding-top: env(safe-area-inset-top);
       background: rgba(255, 250, 244, 0.92) !important;
       border-bottom: 2px dashed #ead8ca !important;
       backdrop-filter: blur(8px);
@@ -316,6 +318,7 @@
   <!-- Toast Root -->
   <div id="toastRoot" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-[#182321] text-white text-sm font-medium shadow-lg toast-enter max-w-[90vw] text-center"></div>
 
+  <script src="./cloud.js"></script>
   <script>
     (() => {
       const STORAGE_KEY = 'nursing_study_diary_v3';
@@ -494,8 +497,13 @@
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nursing_study_diary_v2') || localStorage.getItem('nursing_study_diary_v1');
-          if (!raw) return createEmptyState();
-          const parsed = JSON.parse(raw);
+          return raw ? normalizeState(JSON.parse(raw)) : createEmptyState();
+        } catch {
+          return createEmptyState();
+        }
+      }
+
+      function normalizeState(parsed) {
           const base = createEmptyState();
           const mergedSubjects = DEFAULT_NCLEX_SUBJECTS.map(def => {
             const found = parsed.nursing?.subjects?.find(s => s.id === def.id);
@@ -523,9 +531,6 @@
               docs: Array.isArray(parsed.nursing?.docs) && parsed.nursing.docs.length ? parsed.nursing.docs : base.nursing.docs
             }
           };
-        } catch {
-          return createEmptyState();
-        }
       }
 
       let state = loadState();
@@ -550,6 +555,7 @@
 
       function saveState(msg) {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        window.DiaryCloud?.changed();
         const statusEl = document.getElementById('saveStatus');
         if (statusEl) {
           const now = new Date();
@@ -926,6 +932,7 @@
       // ---------- Modals ----------
 
       function openSyllabusModal() {
+        if (window.DiaryCloud?.syllabus()) return;
         openModal(`
           <div class="flex items-center justify-between px-5 py-4 border-b border-[#e3e8e6]">
             <div>
@@ -1072,7 +1079,7 @@
             };
             if (isEdit) {
               const i = state.courses.findIndex(c => c.id === existing.id);
-              if (i >= 0) state.courses[i] = data;
+              if (i >= 0) state.courses[i] = { ...state.courses[i], ...data };
             } else state.courses.push(data);
             saveState(isEdit ? '과목을 수정했어요' : '과목을 추가했어요');
             closeModal();
@@ -1796,6 +1803,7 @@
                   ${p ? `<div class="mt-2.5 text-xs text-[#475854]">담당: <strong>${escapeHtml(p.name)}</strong> 교수님</div>` : ''}
                   ${c.rubric?.length ? `<div class="mt-3 flex flex-wrap gap-1.5">${c.rubric.map(r => `<span class="px-2 py-0.5 rounded-md bg-[#f3f6f5] text-[11px] text-[#334642]">${escapeHtml(r.label)} <strong>${r.weight}%</strong></span>`).join('')}</div>` : ''}
                   ${c.notes ? `<p class="mt-2.5 text-xs text-[#60706c]">${escapeHtml(c.notes)}</p>` : ''}
+                  ${c.syllabus ? `<button data-syl-course="${c.id}" class="mt-2.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#e6f4f2] text-[#0f766e]">루브릭·강의 정보 보기</button>` : ''}
                 </div>
                 <div class="pt-2.5 border-t border-[#edf1ef] flex items-center justify-between text-xs text-[#60706c]">
                   <span>연결 일정 ${doneTasks}/${relatedTasks.length} 완료</span>
@@ -1835,6 +1843,7 @@
           const c = courseById(sel.getAttribute('data-grade-course'));
           if (c) { c.grade = sel.value; saveState(); render(); }
         }));
+        main.querySelectorAll('[data-syl-course]').forEach(btn => btn.addEventListener('click', () => { const c = courseById(btn.getAttribute('data-syl-course')); if (c) window.DiaryCloud?.showSyllabus(c); }));
         main.querySelectorAll('[data-edit-course]').forEach(btn => btn.addEventListener('click', () => { const c = courseById(btn.getAttribute('data-edit-course')); if (c) openCourseModal(c); }));
         main.querySelectorAll('[data-del-course]').forEach(btn => btn.addEventListener('click', () => {
           const c = courseById(btn.getAttribute('data-del-course'));
@@ -2297,6 +2306,7 @@
       }
 
       function downloadFile(filename, content, mime) {
+        if (window.DiaryCloud?.download(filename, content)) return;
         const blob = new Blob([content], { type: mime });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2336,7 +2346,7 @@
           reader.onload = () => {
             try {
               const parsed = JSON.parse(String(reader.result || '{}'));
-              state = { ...createEmptyState(), ...parsed };
+              state = normalizeState(parsed);
               saveState('백업 데이터를 복원했어요'); render();
             } catch { showToast('올바른 JSON 백업 파일이 아니에요'); }
           };
@@ -2406,8 +2416,13 @@
 
       render();
 
+      window.DiaryCloud?.start({
+        getState: () => state, setState: next => { state = next; }, normalizeState, render, saveState, escapeHtml, uid,
+        toast: showToast, openModal, closeModal, merge: mergeParsedSyllabus, colors: COURSE_COLORS
+      });
+
       // PWA Service Worker registration (activates when hosted on GitHub Pages / HTTPS)
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      if (!window.claude && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
