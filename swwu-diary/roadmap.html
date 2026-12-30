@@ -1174,6 +1174,76 @@ footer {
           <input type="month" id="blsD">
         </div>
       </div>
+      <div style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">
+        <div style="font-size:13px;font-weight:700;color:var(--lav-ink);margin-bottom:8px">🌏 제2외국어 자격증 (일본어 · 중국어)</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="jpType">일본어 시험</label>
+            <select id="jpType">
+              <option value="jlpt">JLPT</option>
+              <option value="jpt">JPT</option>
+            </select>
+          </div>
+          <div class="field" id="jlptField">
+            <label for="jlptLevel">JLPT 급수</label>
+            <select id="jlptLevel">
+              <option value="">선택하세요</option>
+              <option value="N5">N5</option>
+              <option value="N4">N4</option>
+              <option value="N3">N3</option>
+              <option value="N2">N2</option>
+              <option value="N1">N1</option>
+            </select>
+          </div>
+          <div class="field" id="jptField" hidden>
+            <label for="jptScore">JPT 점수</label>
+            <input type="number" id="jptScore" step="5" min="0" max="990" placeholder="예: 650">
+          </div>
+          <div class="field">
+            <label for="jpD">일본어 응시 연월</label>
+            <input type="month" id="jpD">
+          </div>
+          <div class="field">
+            <label for="cnType">중국어 시험</label>
+            <select id="cnType">
+              <option value="hsk">HSK</option>
+              <option value="tsc">TSC</option>
+            </select>
+          </div>
+          <div class="field" id="hskField">
+            <label for="hskLevel">HSK 급수</label>
+            <select id="hskLevel">
+              <option value="">선택하세요</option>
+              <option value="1급">1급</option>
+              <option value="2급">2급</option>
+              <option value="3급">3급</option>
+              <option value="4급">4급</option>
+              <option value="5급">5급</option>
+              <option value="6급">6급</option>
+            </select>
+          </div>
+          <div class="field" id="tscField" hidden>
+            <label for="tscLevel">TSC 등급</label>
+            <select id="tscLevel">
+              <option value="">선택하세요</option>
+              <option value="Lv.1">Level 1</option>
+              <option value="Lv.2">Level 2</option>
+              <option value="Lv.3">Level 3</option>
+              <option value="Lv.4">Level 4</option>
+              <option value="Lv.5">Level 5</option>
+              <option value="Lv.6">Level 6</option>
+              <option value="Lv.7">Level 7</option>
+              <option value="Lv.8">Level 8</option>
+              <option value="Lv.9">Level 9</option>
+              <option value="Lv.10">Level 10</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cnD">중국어 응시 연월</label>
+            <input type="month" id="cnD">
+          </div>
+        </div>
+      </div>
     </div>
 
     <div id="result"></div>
@@ -1899,12 +1969,18 @@ function renderOther() {
 }
 
 /* Tab 5: Me */
-const FORM_IDS = ['gpa','langType','toeic','tosLevel','opicLevel','toeicD','blsD','log','gradAge'];
+const FORM_IDS = ['gpa','langType','toeic','tosLevel','opicLevel','toeicD','blsD','jpType','jlptLevel','jptScore','jpD','cnType','hskLevel','tscLevel','cnD','log','gradAge'];
 function syncLangInputs() {
   const t = $('langType').value || 'toeic';
   $('langScoreField').hidden = t !== 'toeic';
   $('tosField').hidden = t !== 'tos';
   $('opicField').hidden = t !== 'opic';
+  const jt = $('jpType').value || 'jlpt';
+  $('jlptField').hidden = jt !== 'jlpt';
+  $('jptField').hidden = jt !== 'jpt';
+  const ct = $('cnType').value || 'hsk';
+  $('hskField').hidden = ct !== 'hsk';
+  $('tscField').hidden = ct !== 'tsc';
 }
 FORM_IDS.forEach(id => {
   if (savedMe[id] != null) $(id).value = savedMe[id];
@@ -1912,7 +1988,7 @@ FORM_IDS.forEach(id => {
   $(id).addEventListener(evt, () => {
     savedMe[id] = $(id).value;
     storeSet('nm2-me', savedMe);
-    if (id === 'langType') syncLangInputs();
+    if (id === 'langType' || id === 'jpType' || id === 'cnType') syncLangInputs();
     if (id === 'gradAge') renderOther();
     renderResult();
     renderHosp();
@@ -1964,6 +2040,41 @@ function renderResult() {
     if (expIdx < SPRING_29) { cls = 'danger'; note = '⚠️ 4학년 상반기 지원 전에 갱신이 필요해요!'; }
     else if (expIdx < GRAD_30) { cls = 'warn'; note = '하반기·입사 전 갱신 일정을 미리 챙기세요.'; }
     tiles.push(`<div class="status-tile ${cls}"><div class="st-k">BLS 유효기간</div><div class="st-v">약 ${fmtPlus2(bd)}까지</div><div class="st-n">${note}</div></div>`);
+  }
+
+  // 일본어 (JLPT / JPT)
+  const jpT = $('jpType').value || 'jlpt';
+  const jpVal = jpT === 'jlpt' ? $('jlptLevel').value : ($('jptScore').value ? $('jptScore').value + '점' : '');
+  const jpD = $('jpD').value;
+  if (jpVal) {
+    if (jpT === 'jlpt') {
+      tiles.push(`<div class="status-tile ok"><div class="st-k">일본어 (JLPT)</div><div class="st-v">${esc(jpVal)}</div><div class="st-n">공식 유효기간 없음(영구) · 기관별 최근 성적 요구 여부 확인</div></div>`);
+    } else if (jpD) {
+      const expIdx = parseMonth(jpD) + 24;
+      let cls = 'ok', note = '졸업(2030.2)까지 유효해요.';
+      if (expIdx < SPRING_29) { cls = 'danger'; note = '⚠️ 4학년 상반기 지원(2029.5) 전에 만료돼요!'; }
+      else if (expIdx < GRAD_30) { cls = 'warn'; note = '상반기 지원엔 유효하지만 졸업 전 만료돼요.'; }
+      tiles.push(`<div class="status-tile ${cls}"><div class="st-k">일본어 (JPT)</div><div class="st-v">${esc(jpVal)} (약 ${fmtPlus2(jpD)}까지)</div><div class="st-n">${note}</div></div>`);
+    } else {
+      tiles.push(`<div class="status-tile ok"><div class="st-k">일본어 (JPT)</div><div class="st-v">${esc(jpVal)}</div><div class="st-n">응시 연월을 넣으면 만료일(2년)을 계산해 줘요.</div></div>`);
+    }
+  }
+
+  // 중국어 (HSK / TSC)
+  const cnT = $('cnType').value || 'hsk';
+  const cnVal = cnT === 'hsk' ? $('hskLevel').value : $('tscLevel').value;
+  const cnD = $('cnD').value;
+  if (cnVal) {
+    const label = cnT === 'hsk' ? 'HSK' : 'TSC';
+    if (cnD) {
+      const expIdx = parseMonth(cnD) + 24;
+      let cls = 'ok', note = '졸업(2030.2)까지 유효해요.';
+      if (expIdx < SPRING_29) { cls = 'danger'; note = '⚠️ 4학년 상반기 지원(2029.5) 전에 만료돼요!'; }
+      else if (expIdx < GRAD_30) { cls = 'warn'; note = '상반기 지원엔 유효하지만 졸업 전 만료돼요.'; }
+      tiles.push(`<div class="status-tile ${cls}"><div class="st-k">중국어 (${label})</div><div class="st-v">${esc(cnVal)} (약 ${fmtPlus2(cnD)}까지)</div><div class="st-n">${note}</div></div>`);
+    } else {
+      tiles.push(`<div class="status-tile ok"><div class="st-k">중국어 (${label})</div><div class="st-v">${esc(cnVal)}</div><div class="st-n">응시 연월을 넣으면 만료일(2년)을 계산해 줘요.</div></div>`);
+    }
   }
 
   let matchHtml = '';
