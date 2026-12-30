@@ -129,12 +129,14 @@ const courseName = id => get(id)?.name || '';
 const courseOpts = () => Object.fromEntries([['', '과목 없음'], ...courses().map(c => [c.id, c.name])]);
 const inTerm = i => !i.courseId || !settings().term || get(i.courseId)?.term === settings().term;
 
-const TABS = { today: '오늘', calendar: '달력', timetable: '시간표', courses: '과목', tasks: '과제', profs: '교수님', review: '복습', nursing: '실습·국시', more: '백업' };
+const TABS = { today: '오늘', calendar: '달력', timetable: '시간표', courses: '과목', tasks: '과제', profs: '교수님', review: '복습', nursing: '실습·국시', more: '앱·백업' };
 function route() { const [tab, arg] = location.hash.slice(1).split('.'); return { tab: TABS[tab] || tab === 'course' ? tab : 'today', arg }; }
 function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
 function render() {
   const { tab, arg } = route();
   $('#tabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<a href="#${k}" ${k === (tab === 'course' ? 'courses' : tab) ? 'aria-current="page"' : ''}>${v}</a>`).join('');
+  const cur = $('#tabs [aria-current]'), nav = $('#tabs');
+  if (cur) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
   const terms = [...new Set(all('course').map(c => c.term).filter(Boolean))].sort();
   $('#term').innerHTML = `<option value="">전체 학기</option>` + terms.map(t => `<option ${t === settings().term ? 'selected' : ''}>${esc(t)}</option>`).join('');
   const main = $('#main');
@@ -146,11 +148,21 @@ function render() {
 /* data-act 버튼 연결 */
 function bind(el, acts) { $$('[data-act]', el).forEach(b => b.onclick = e => { e.stopPropagation(); acts[b.dataset.act]?.(b.dataset.id, b); }); }
 
+/* 설치한 앱의 아이콘 */
+function appIcon() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#23706a'; x.beginPath(); x.roundRect(20, 20, 216, 216, 48); x.fill();
+  x.fillStyle = '#ffe66b'; x.fillRect(52, 148, 152, 30);
+  x.fillStyle = '#fff'; x.font = 'bold 120px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('간', 128, 122);
+  return c.toDataURL('image/png');
+}
 App.start = async () => {
   addEventListener('hashchange', render);
   $('#term').onchange = e => { save({ ...settings(), term: e.target.value }); render(); };
   if (window.claude?.use) {
     claude.use('sample').then(s => { App.sample = s; if (App.ready && !isEditing()) render(); }).catch(() => {});
+    claude.use('desktop').then(d => { App.desktop = d; d?.app?.dock.setIcon(appIcon()).catch(() => {}); if (App.ready && route().tab === 'more' && !isEditing()) render(); }).catch(() => {});
     claude.use('downloads').then(d => { App.downloads = d; }).catch(() => {});
   }
   await initStore();

@@ -100,6 +100,10 @@ progress{accent-color:var(--accent);width:100%;height:8px}
 .flash{min-height:180px;align-items:center;justify-content:center;text-align:center;font-size:18px}
 @media (max-width:600px){
   .book{padding:8px} main{padding:12px} h1{font-size:23px}
-  nav a{padding:5px 9px;font-size:13px}
+  /* 폰에서는 앱처럼 아래쪽 메뉴 */
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:5;flex-wrap:nowrap;overflow-x:auto;padding:6px;background:var(--paper);border-top:1px solid var(--line)}
+  nav a{flex:none;border-radius:9px;padding:9px 12px;font-size:13px;background:transparent}
+  nav a[aria-current="page"]{background:var(--ink);color:var(--paper);box-shadow:none}
+  body{padding-bottom:64px} #toast{bottom:76px}
   .cal>div{padding:2px}.cal .day{min-height:66px;font-size:10px}
 }

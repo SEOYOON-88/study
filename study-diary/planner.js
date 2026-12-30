@@ -148,7 +148,10 @@ App.views.tasks = el => {
 
 /* ---------- 백업 ---------- */
 App.views.more = el => {
-  el.innerHTML = `<section class="prose"><h2>백업과 복원</h2><p>학기마다 한 번씩 백업 파일을 내려받아 두면 안전합니다.</p>
+  el.innerHTML = `<section class="prose"><h2>앱처럼 쓰기</h2>
+  <p><b>아이폰</b>: Safari에서 이 페이지 주소를 열고 로그인한 뒤, 공유 버튼 → ‘홈 화면에 추가’.<br><b>갤럭시·안드로이드</b>: Chrome에서 열고 로그인한 뒤, ⋮ 메뉴 → ‘홈 화면에 추가’.</p>
+  <p><b>컴퓨터</b>: Claude 데스크톱 앱에서 이 페이지를 열면 별도 앱으로 설치할 수 있어요.</p><div class="row"><button class="primary" id="install" hidden>컴퓨터에 앱으로 설치</button></div></section>
+  <section class="prose"><h2>백업과 복원</h2><p>학기마다 한 번씩 백업 파일을 내려받아 두면 안전합니다.</p>
   <div class="row"><button class="primary" data-act="export">백업 내려받기</button><label class="btn">백업 불러오기<input type="file" id="imp" accept=".json" hidden></label></div>
   <p class="muted">불러오면 같은 항목은 백업 내용으로 바뀌고, 나머지는 그대로 남습니다.</p></section>`;
   bind(el, { export: async () => {
@@ -158,6 +161,7 @@ App.views.more = el => {
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data])); a.download = filename; a.click(); }
     } catch { toast('내려받기가 취소되었어요'); }
   } });
+  offerInstall($('#install', el));
   $('#imp', el).onchange = async e => {
     try {
       const list = JSON.parse(await e.target.files[0].text()).filter(i => i && /^[\w-]+$/.test(i.id) && typeof i.kind === 'string');
@@ -165,3 +169,13 @@ App.views.more = el => {
     } catch { toast('백업 파일을 읽지 못했어요'); }
   };
 };
+
+async function offerInstall(btn) {
+  const install = App.desktop?.install;
+  if (!install) return;
+  try {
+    if (await install.state() !== 'available') return;
+    btn.hidden = false;
+    btn.onclick = () => install.request().then(r => { if (r === 'installed') btn.hidden = true; else if (r !== 'cancelled') toast('설치하지 못했어요. Claude 데스크톱 앱의 메뉴에서 다시 시도해주세요.'); }).catch(() => toast('설치하지 못했어요.'));
+  } catch { /* 설치를 지원하지 않는 화면 */ }
+}
