@@ -796,8 +796,36 @@
         }
       }
 
+      // Claude 대화창에 강의계획서와 함께 붙여넣는 요청문
+      const CONVERT_PROMPT = `첨부한 강의계획서를 아래 형식의 글로만 바꿔서 코드 블록 하나로 답해줘.
+- 문서에 없는 내용은 지어내지 말고 그 줄을 빼줘.
+- 과목이 여러 개면 과목마다 [과목명]부터 반복해줘.
+- 날짜는 YYYY-MM-DD. 주차만 있으면 개강일(     )을 기준으로 계산해줘.
+- 시험, 과제 마감, 발표, 실습평가는 일정에 빠짐없이 넣고, 채점 기준(루브릭)도 빠짐없이 옮겨줘.
+- 한 항목은 한 줄로 쓰고, | 는 칸을 나눌 때만 써줘.
+
+[과목명]
+과목코드: 
+학점: 3학점
+교수: 
+이메일: 
+연락처: 
+연구실: 위치 (면담시간)
+시간: 월 09:00-10:30, 수 09:00-10:30
+강의실: 
+루브릭: 중간고사 30%, 기말고사 40%, 과제 30%
+채점: 평가대상 | 평가항목 | 배점 | 수준별 기준
+주차: 1 | 2027-09-01 | 주제
+출석: 출석 규정
+교재: 교재명
+유의: 유의사항
+일정:
+- 2027-09-10 | 과제 | 제목
+(일정의 종류는 시험, 과제, 실습, 체크포인트 중 하나)`;
+
       function parseSyllabusText(text) {
-        const blocks = text.split(/\n(?=\[[^\]]+\])/).map(b => b.trim()).filter(Boolean);
+        const cleaned = text.split('\n').filter(l => !l.trim().startsWith('```')).join('\n');
+        const blocks = cleaned.split(/\n(?=[ \t]*\[[^\]]+\])/).map(b => b.trim()).filter(b => /^\[[^\]]+\]/.test(b));
         const dayMap = { '일': 0, '월': 1, '화': 2, '수': 3, '목': 4, '금': 5, '토': 6 };
         const result = { courses: [], profs: [], timetable: [], tasks: [] };
 
@@ -807,6 +835,8 @@
           const courseName = headerMatch ? headerMatch[1].trim() : `과목 ${idx + 1}`;
           let code = '', credits = 3, room = '', profName = '', email = '', phone = '', office = '', officeHours = '';
           const rubric = [], timeSlots = [], tasks = [];
+          const info = { rubricDetails: [], weeks: [], goals: [], textbooks: [], notices: [], attendance: '' };
+          const after = line => line.slice(line.indexOf(':') + 1).trim();
 
           lines.forEach(line => {
             if (line.startsWith('과목코드:')) code = line.split(':').slice(1).join(':').trim();
@@ -829,7 +859,19 @@
                 const rm = part.trim().match(/(.+?)\s*(\d+)\s*%/);
                 if (rm) rubric.push({ label: rm[1].trim(), weight: Number(rm[2]) });
               });
-            } else if (line.startsWith('-')) {
+            } else if (line.startsWith('채점:')) {
+              const [title = '', name = '', points = '', ...desc] = after(line).split('|').map(x => x.trim());
+              if (!name) return;
+              let group = info.rubricDetails.find(g => g.title === title);
+              if (!group) info.rubricDetails.push(group = { title, criteria: [] });
+              group.criteria.push({ name, points, desc: desc.join(' / ') });
+            } else if (line.startsWith('주차:')) {
+              const [week = '', date = '', ...topic] = after(line).split('|').map(x => x.trim());
+              if (week) info.weeks.push({ week, date, topic: topic.join(' / ') });
+            } else if (line.startsWith('출석:')) info.attendance = after(line);
+            else if (line.startsWith('교재:')) info.textbooks.push(after(line));
+            else if (line.startsWith('유의:')) info.notices.push(after(line));
+            else if (line.startsWith('-')) {
               const parts = line.replace(/^-/, '').split('|').map(s => s.trim());
               if (parts.length >= 3 && /^\d{4}-\d{2}-\d{2}$/.test(parts[0])) {
                 const type = ['시험', '과제', '실습', '체크포인트', '취업'].includes(parts[1]) ? parts[1] : '과제';
@@ -856,7 +898,8 @@
             color: COURSE_COLORS[(state.courses.length + result.courses.length) % COURSE_COLORS.length],
             profId: tempProfId,
             rubric,
-            notes: ''
+            notes: '',
+            ...(info.attendance || info.rubricDetails.length || info.weeks.length || info.textbooks.length || info.notices.length ? { syllabus: info } : {})
           });
 
           timeSlots.forEach(s => result.timetable.push({ id: uid('tt'), courseId: tempCourseId, day: s.day, start: s.start, end: s.end, room }));
@@ -890,8 +933,12 @@
         parsed.courses.forEach(c => {
           const existing = state.courses.find(ec => ec.name === c.name);
           const mappedProfId = c.profId ? (profIdMap[c.profId] || c.profId) : '';
-          if (existing) courseIdMap[c.id] = existing.id;
-          else { courseIdMap[c.id] = c.id; state.courses.push({ ...c, profId: mappedProfId }); }
+          if (existing) {
+            courseIdMap[c.id] = existing.id;
+            if (c.syllabus) existing.syllabus = c.syllabus;
+            if (c.rubric.length) existing.rubric = c.rubric;
+            if (!existing.profId) existing.profId = mappedProfId;
+          } else { courseIdMap[c.id] = c.id; state.courses.push({ ...c, profId: mappedProfId }); }
         });
 
         parsed.timetable.forEach(tt => {
@@ -942,6 +989,10 @@
             <button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
           <div class="p-5 overflow-y-auto space-y-4">
+            <div class="rounded-xl bg-[#e6f4f2] p-3 text-xs space-y-2">
+              <p>PDF·한글 강의계획서는 <strong>① 요청문 복사 → ② Claude 대화창에 파일 첨부하고 붙여넣기 → ③ 나온 글을 아래에 붙여넣기</strong> 순서로 정리해요.</p>
+              <button id="copyPromptBtn" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-[#0f766e] text-white">변환 요청문 복사</button>
+            </div>
             <div class="flex items-center gap-2 flex-wrap">
               <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#d6e0dd] bg-[#f8faf9] hover:bg-[#edf2f0] cursor-pointer">
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
@@ -971,6 +1022,7 @@
             };
             reader.readAsText(file);
           });
+          panel.querySelector('#copyPromptBtn').addEventListener('click', () => copyText(CONVERT_PROMPT, '복사했어요. Claude 대화창에 붙여넣으세요'));
           panel.querySelector('#fillSampleSyllabusBtn').addEventListener('click', () => {
             panel.querySelector('#syllabusTextInput').value = getSampleSyllabusText();
           });
@@ -978,6 +1030,7 @@
             const txt = panel.querySelector('#syllabusTextInput').value.trim();
             if (!txt) { showToast('강의계획서 내용을 입력해 주세요'); return; }
             const parsed = parseSyllabusText(txt);
+            if (!parsed.courses.length) { showToast('[과목명] 줄을 찾지 못했어요. 변환한 글인지 확인해 주세요'); return; }
             mergeParsedSyllabus(parsed);
             saveState(`과목 ${parsed.courses.length}개 · 일정 ${parsed.tasks.length}개를 정리했어요`);
             closeModal();
