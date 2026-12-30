@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swwu-nursing-diary-v18';
+const CACHE_NAME = 'swwu-nursing-diary-v19';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {

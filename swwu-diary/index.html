@@ -755,7 +755,8 @@
             toeic: '',
             volunteerHours: '',
             blsExpiry: '',
-            hospitals: []   // { id, name, stage, applyDate, interviewDate, memo }
+            hospitals: [],  // { id, name, stage, applyDate, interviewDate, memo }
+            extraSpecs: []  // { id, title, detail }
           },
           sync: {
             enabled: false,
@@ -806,7 +807,8 @@
             career: {
               ...base.career,
               ...(parsed.career || {}),
-              hospitals: Array.isArray(parsed.career?.hospitals) ? parsed.career.hospitals : []
+              hospitals: Array.isArray(parsed.career?.hospitals) ? parsed.career.hospitals : [],
+              extraSpecs: Array.isArray(parsed.career?.extraSpecs) ? parsed.career.extraSpecs : []
             },
             sync: {
               ...base.sync,
@@ -930,7 +932,7 @@
           memos: fbObj(r.memos),
           stickers: normStickers,
           tabStickers: normTabStickers,
-          career: { ...base.career, ...rc, hospitals: fbArr(rc.hospitals) },
+          career: { ...base.career, ...rc, hospitals: fbArr(rc.hospitals), extraSpecs: fbArr(rc.extraSpecs) },
           sync: keepSync,
           lectureNotes: fbArr(r.lectureNotes).map(n => ({ ...n, keyTerms: fbArr(n.keyTerms), quiz: fbArr(n.quiz), reads: fbArr(n.reads) })),
           wrongNotes: fbArr(r.wrongNotes),
@@ -4217,17 +4219,17 @@ ${(selectedSection || selectedLabSection) ? `중요: 학생의 소속 분반은 
         const cr = state.career;
         el.innerHTML = `
           <div class="space-y-4">
-            <!-- 외부 취업로드맵 연동 카드 -->
+            <!-- 통합 취업로드맵 바로가기 카드 -->
             <section class="card p-5 space-y-3" style="background:#fff0f4 !important; border-color:#f6cad6 !important;">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <h2 class="text-base font-bold text-[#d65c78]">💼 취업 로드맵이 앱 안에 완전히 합쳐졌어요!</h2>
-                  <p class="text-xs text-[#675247]">다른 채팅에서 만든 취업로드맵 주소를 저장해 두고 여기서 바로 열어보세요.</p>
+                  <p class="text-xs text-[#675247]">학년별 로드맵 · 병원 조건 · 일본어/중국어 어학 관리까지 바로 열 수 있어요.</p>
                 </div>
-                ${cr.roadmapUrl ? `<a href="${escapeHtml(cr.roadmapUrl)}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#e87a90] text-white">로드맵 열기 ↗</a>` : ''}
+                <button id="goCareerFullBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#e87a90] text-white hover:opacity-90">💼 취업 로드맵 열기 →</button>
               </div>
               <div class="flex items-center gap-2">
-                <input id="careerUrlInput" type="url" value="${escapeHtml(cr.roadmapUrl || '')}" placeholder="https://..." class="flex-1 rounded-xl border bg-white px-3 py-2 text-xs" />
+                <input id="careerUrlInput" type="url" value="${escapeHtml(cr.roadmapUrl || '')}" placeholder="외부 링크가 있다면 여기에 저장 (선택)" class="flex-1 rounded-xl border bg-white px-3 py-2 text-xs" />
                 <button id="saveCareerUrlBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#4a3b34] text-white">저장</button>
               </div>
             </section>
@@ -4239,14 +4241,27 @@ ${(selectedSection || selectedLabSection) ? `중요: 학생의 소속 분반은 
                   <div><label class="block font-semibold mb-1">어학 점수 (토익 등)</label><input id="crToeic" value="${escapeHtml(cr.toeic || '')}" placeholder="예: TOEIC 850" class="w-full rounded-xl border px-3 py-2" /></div>
                   <div><label class="block font-semibold mb-1">봉사시간 누적</label><input id="crVol" value="${escapeHtml(cr.volunteerHours || '')}" placeholder="예: 64시간" class="w-full rounded-xl border px-3 py-2" /></div>
                   <div><label class="block font-semibold mb-1">BLS / KBLS 자격증 만료일</label><input id="crBls" type="date" value="${escapeHtml(cr.blsExpiry || '')}" class="w-full rounded-xl border px-3 py-2" /></div>
-                  ${(cr.toeic || cr.volunteerHours || cr.blsExpiry) ? `
-                  <div class="p-2.5 rounded-xl bg-[#fff8f0] border border-[#efe1d6] flex flex-wrap gap-1.5 text-[11px]">
-                    ${cr.toeic ? `<span class="px-2 py-0.5 rounded-full bg-white border border-[#f3c4cf] font-semibold text-[#d65c78]">어학: ${escapeHtml(cr.toeic)}</span>` : ''}
-                    ${cr.volunteerHours ? `<span class="px-2 py-0.5 rounded-full bg-white border border-[#bfe5da] font-semibold text-[#0f766e]">봉사: ${escapeHtml(cr.volunteerHours)}</span>` : ''}
-                    ${cr.blsExpiry ? `<span class="px-2 py-0.5 rounded-full bg-white border border-[#d6cbf5] font-semibold text-[#5e4d94]">BLS 만료: ${escapeHtml(cr.blsExpiry)} (${dDayLabel(cr.blsExpiry).text})</span>` : ''}
-                  </div>
-                ` : ''}
                   <button id="saveSpecBtn" class="w-full py-2 rounded-xl text-xs font-semibold bg-[#0f766e] text-white">스펙 저장</button>
+                </div>
+
+                <!-- 저장된 스펙 바로 확인 카드 -->
+                <div class="pt-3 border-t border-dashed border-[#efe1d6] space-y-2.5">
+                  <div class="text-xs font-bold text-[#4a3b34]">✅ 저장된 내 스펙 목록</div>
+                  ${(cr.toeic || cr.volunteerHours || cr.blsExpiry || (cr.extraSpecs || []).length) ? `
+                    <div class="space-y-1.5 text-xs">
+                      ${cr.toeic ? `<div class="p-2.5 rounded-xl bg-[#fff0f4] border border-[#f6cad6] flex items-center justify-between"><span class="font-semibold text-[#9c6272]">어학 점수</span><span class="font-bold text-[#d65c78]">${escapeHtml(cr.toeic)}</span></div>` : ''}
+                      ${cr.volunteerHours ? `<div class="p-2.5 rounded-xl bg-[#e8f7f3] border border-[#bfe5da] flex items-center justify-between"><span class="font-semibold text-[#4b8577]">봉사시간 누적</span><span class="font-bold text-[#0f766e]">${escapeHtml(cr.volunteerHours)}</span></div>` : ''}
+                      ${cr.blsExpiry ? `<div class="p-2.5 rounded-xl bg-[#f2efff] border border-[#d6cbf5] flex items-center justify-between"><span class="font-semibold text-[#5e4d94]">BLS / KBLS 만료일</span><span class="font-bold text-[#5e4d94]">${escapeHtml(cr.blsExpiry)} (${dDayLabel(cr.blsExpiry).text})</span></div>` : ''}
+                      ${(cr.extraSpecs || []).map(sp => `<div class="p-2.5 rounded-xl bg-[#fffaf3] border border-[#efe1d6] flex items-center justify-between gap-2"><div class="min-w-0"><span class="font-bold text-[#4a3b34]">${escapeHtml(sp.title)}</span>${sp.detail ? `<span class="text-[#7c665b] ml-1.5">${escapeHtml(sp.detail)}</span>` : ''}</div><button type="button" data-del-spec="${sp.id}" class="text-[11px] text-rose-500 hover:underline shrink-0">삭제</button></div>`).join('')}
+                    </div>
+                  ` : `<div class="p-3 rounded-xl bg-[#fffaf5] border border-dashed border-[#e6d6c8] text-[11px] text-[#8c766b] text-center">아직 저장된 스펙이 없어요. 위에 입력하고 <strong>스펙 저장</strong>을 눌러보세요!</div>`}
+
+                  <!-- 자유 자격증·스펙 추가 -->
+                  <div class="flex items-center gap-1.5 pt-1">
+                    <input id="newSpecTitle" type="text" placeholder="추가 스펙 (예: JLPT N2)" class="flex-1 rounded-xl border bg-white px-2.5 py-1.5 text-xs min-w-0" />
+                    <input id="newSpecDetail" type="text" placeholder="취득일·비고" class="w-28 rounded-xl border bg-white px-2.5 py-1.5 text-xs" />
+                    <button id="addExtraSpecBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#4a3b34] text-white shrink-0">추가</button>
+                  </div>
                 </div>
               </section>
 
@@ -4278,12 +4293,32 @@ ${(selectedSection || selectedLabSection) ? `중요: 학생의 소속 분반은 
           state.career.roadmapUrl = el.querySelector('#careerUrlInput').value.trim();
           saveState('취업로드맵 링크를 저장했어요'); render();
         });
+        el.querySelector('#goCareerFullBtn')?.addEventListener('click', () => {
+          nursingSubTab = 'careerfull';
+          render();
+        });
         el.querySelector('#saveSpecBtn').addEventListener('click', () => {
           state.career.toeic = el.querySelector('#crToeic').value.trim();
           state.career.volunteerHours = el.querySelector('#crVol').value.trim();
           state.career.blsExpiry = el.querySelector('#crBls').value;
           saveState('스펙 정보를 저장했어요');
+          render();
         });
+        el.querySelector('#addExtraSpecBtn')?.addEventListener('click', () => {
+          const title = el.querySelector('#newSpecTitle').value.trim();
+          const detail = el.querySelector('#newSpecDetail').value.trim();
+          if (!title) { showToast('스펙·자격증 이름을 입력해 주세요'); return; }
+          if (!Array.isArray(state.career.extraSpecs)) state.career.extraSpecs = [];
+          state.career.extraSpecs.push({ id: uid('spec'), title, detail });
+          saveState('스펙을 추가했어요');
+          render();
+        });
+        el.querySelectorAll('[data-del-spec]').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-spec');
+          state.career.extraSpecs = (state.career.extraSpecs || []).filter(s => s.id !== id);
+          saveState('스펙을 삭제했어요');
+          render();
+        }));
         el.querySelector('#addHospitalBtn').addEventListener('click', () => {
           openModal(`
             <div class="flex items-center justify-between px-5 py-4 border-b border-[#e3e8e6]"><h2 class="text-base font-bold">관심 병원 추가 🏥</h2><button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3]"><i data-lucide="x" class="w-4 h-4"></i></button></div>
