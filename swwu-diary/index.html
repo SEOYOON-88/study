@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#fdf8f2" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="간호다이어리" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>간호 학습 다이어리 · 수원여자대학교 간호학과</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap');
+
+    :root {
+      --bg: #fdf8f2;
+      --surface: #fffdf9;
+      --border: #ecdcd0;
+      --text: #4a3b34;
+      --muted: #8c766b;
+      --primary: #e87a90;
+      --primary-hover: #dc637c;
+      --primary-soft: #ffeff2;
+      --mint: #5bb5a2;
+      --mint-soft: #e8f7f3;
+      --butter: #f6c453;
+      --butter-soft: #fff8db;
+      --lavender: #9d8be0;
+      --lavender-soft: #f2eeff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      font-family: 'Gowun Dodum', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(#e8d7c8 1.2px, transparent 1.2px),
+        radial-gradient(#f5e6d8 0.8px, transparent 0.8px);
+      background-size: 22px 22px;
+      background-position: 0 0, 11px 11px;
+    }
+
+    h1, h2, h3, .font-title {
+      font-family: 'Jua', 'Gowun Dodum', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Top diary cover header */
+    header {
+      background: rgba(255, 250, 244, 0.92) !important;
+      border-bottom: 2px dashed #ead8ca !important;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Pastel index-tab navigation (견출지 느낌) */
+    .tab-btn {
+      white-space: nowrap;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-radius: 14px 14px 10px 10px !important;
+      border: 1.5px solid #eadad0;
+      background: #fffdf9;
+      color: #6b564c !important;
+      font-weight: 600 !important;
+      box-shadow: 0 2px 0 #eadad0;
+    }
+    .tab-btn:hover {
+      transform: translateY(-1px);
+      background: #fff2f5 !important;
+      border-color: #f3c6d0;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f48ca1 0%, #ef738c 100%) !important;
+      color: #ffffff !important;
+      border-color: #e0617b !important;
+      box-shadow: 0 3px 0 #d4546f, 0 5px 12px rgba(232, 122, 144, 0.28) !important;
+      transform: translateY(-2px);
+    }
+
+    .subtab-btn {
+      border-radius: 999px !important;
+      border: 1.5px solid #eadad0 !important;
+      transition: all 0.16s ease;
+    }
+    .subtab-btn.active {
+      background: #5bb5a2 !important;
+      border-color: #4aa390 !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 0 #449684;
+    }
+
+    /* Diary paper cards with cute masking tape accent */
+    .card {
+      position: relative;
+      background: var(--surface) !important;
+      border: 1.5px solid #ecdcd0 !important;
+      border-radius: 22px !important;
+      box-shadow: 0 4px 0 rgba(219, 198, 182, 0.42), 0 8px 20px rgba(122, 92, 74, 0.06) !important;
+    }
+
+    .tape-card {
+      position: relative;
+      overflow: visible !important;
+    }
+    .tape-card::before {
+      content: '';
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      width: 68px;
+      height: 18px;
+      transform: translateX(-50%) rotate(-1.8deg);
+      background: rgba(244, 179, 194, 0.62);
+      border-left: 2px dotted rgba(255,255,255,0.75);
+      border-right: 2px dotted rgba(255,255,255,0.75);
+      border-radius: 3px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      pointer-events: none;
+    }
+    .tape-mint::before {
+      background: rgba(126, 209, 192, 0.58);
+      transform: translateX(-50%) rotate(1.6deg);
+    }
+    .tape-butter::before {
+      background: rgba(250, 214, 117, 0.66);
+      transform: translateX(-50%) rotate(-1.2deg);
+    }
+    .tape-lavender::before {
+      background: rgba(185, 168, 238, 0.58);
+      transform: translateX(-50%) rotate(2deg);
+    }
+
+    /* Lined notebook memo textarea */
+    #todayMemoInput {
+      background-color: #fffdf5;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 27px,
+        #f2e5d8 28px
+      );
+      line-height: 28px !important;
+      padding-top: 8px !important;
+      border: 1.5px solid #e9d9c8 !important;
+      border-radius: 16px !important;
+    }
+
+    /* Remap harsh teal Tailwind accents to warm strawberry/mint 다꾸 palette */
+    .bg-\[\#0f766e\] { background-color: #e87a90 !important; }
+    .hover\:bg-\[\#0d635d\]:hover { background-color: #dc637c !important; }
+    .text-\[\#0f766e\] { color: #d65c78 !important; }
+    .bg-\[\#e6f4f2\] { background-color: #ffeff3 !important; }
+    .hover\:bg-\[\#d5ece9\]:hover { background-color: #ffe0e7 !important; }
+    .border-\[\#b7e2dc\] { border-color: #f3c4cf !important; }
+    .border-\[\#cde5e1\] { border-color: #f2cfd8 !important; }
+    .bg-\[\#f7faf9\], .bg-\[\#fafcfb\] { background-color: #fff9f3 !important; }
+    .border-\[\#e6ecea\], .border-\[\#edf1ef\], .border-\[\#dce3e0\] { border-color: #efe1d6 !important; }
+    .border-\[\#d6e0dd\] { border-color: #e7d4c7 !important; }
+    .text-\[\#182321\] { color: #4a3b34 !important; }
+    .text-\[\#334642\], .text-\[\#475854\], .text-\[\#3b524e\] { color: #675247 !important; }
+    .text-\[\#60706c\], .text-\[\#768783\], .text-\[\#899793\] { color: #967f73 !important; }
+    .from-\[\#e6f4f2\] { --tw-gradient-from: #fff0f4 var(--tw-gradient-from-position) !important; }
+
+    /* Squishy sticker-like primary buttons */
+    #openSyllabusBtn, #brandBtn {
+      border-radius: 14px !important;
+      box-shadow: 0 3px 0 #cf5770 !important;
+      transition: all 0.14s ease;
+    }
+    #openSyllabusBtn:active, #brandBtn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #cf5770 !important;
+    }
+
+    /* Flashcard flip */
+    .flashcard-scene { perspective: 1200px; }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 230px;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .flashcard-inner.flipped { transform: rotateY(180deg); }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.75rem;
+      border-radius: 24px;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+      background: #fff9db !important;
+      border-color: #f3dc8d !important;
+    }
+
+    .toast-enter { animation: toastSlideUp 0.22s ease-out; }
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .modal-backdrop {
+      background: rgba(94, 71, 61, 0.36);
+      backdrop-filter: blur(3px);
+    }
+
+    #modalPanel {
+      border-radius: 26px !important;
+      border: 2px solid #ecdcd0 !important;
+      background: #fffdf9 !important;
+    }
+
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Soft checkbox & inputs */
+    input[type="text"], input[type="date"], input[type="time"], input[type="number"], input[type="email"], input[type="search"], select, textarea {
+      border-color: #e6d4c6 !important;
+      background-color: #fffdfa;
+      border-radius: 12px;
+      color: #4a3b34;
+    }
+    input[type="checkbox"] {
+      accent-color: #e87a90;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#e3e8e6]">
+    <div class="max-w-5xl mx-auto px-4 pt-3 pb-2">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="brandBtn" class="w-9 h-9 rounded-xl bg-[#0f766e] text-white flex items-center justify-center shrink-0 hover:bg-[#0d635d] transition" title="오늘 화면으로">
+            <span class="text-lg leading-none" aria-hidden="true">🩺</span>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight text-[#182321] truncate">간호 학습 다이어리 🌷</h1>
+              <select id="termSelect" class="text-[11px] font-semibold bg-[#e6f4f2] text-[#0f766e] border border-[#b7e2dc] rounded-full px-2 py-0.5 focus:outline-none cursor-pointer" title="현재 학년·학기">
+                <option value="2-1">2학년 1학기</option>
+                <option value="2-2">2학년 2학기</option>
+                <option value="3-1">3학년 1학기</option>
+                <option value="3-2">3학년 2학기</option>
+                <option value="4-1">4학년 1학기</option>
+                <option value="4-2">4학년 2학기</option>
+                <option value="nclex">국시 집중</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-[#60706c] mt-0.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-[#f48ca1]"></span>
+              <span id="saveStatus">저장됨 · 수원여자대학교 간호학과</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="headerSampleBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#d6e0dd] text-[#334642] hover:bg-[#f2f6f5] transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            예시 데이터
+          </button>
+          <button id="openSyllabusBtn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d] transition shadow-sm">
+            <i data-lucide="file-up" class="w-4 h-4"></i>
+            <span>강의계획서 올리기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav id="mainNav" class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" aria-label="주요 메뉴">
+        <a href="#today" data-tab="today" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[#475854] hover:bg-[#edf2f0]">🌸 오늘</a>
+        <a href="#calendar" data-tab="calendar" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[#475854] hover:bg-[#edf2f0]">🗓️ 달력</a>
+        <a href="#timetable" data-tab="timetable" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[#475854] hover:bg-[#edf2f0]">⏰ 시간표</a>
+        <a href="#courses" data-tab="courses" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[#475854] hover:bg-[#edf2f0]">📚 과목·학점</a>
+        <a href="#tasks" data-tab="tasks" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[#475854] hover:bg-[#edf2f0]">📌 과제</a>
+        <a href="#profs" data-tab="profs" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[#475854] hover:bg-[#edf2f0]">💌 교수님</a>
+        <a href="#review" data-tab="review" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[#475854] hover:bg-[#edf2f0]">✨ 복습</a>
+        <a href="#nursing" data-tab="nursing" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[#475854] hover:bg-[#edf2f0]">🩺 실습·국시</a>
+        <a href="#more" data-tab="more" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[#475854] hover:bg-[#edf2f0]">🎀 백업</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="appMain" class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-16"></main>
+
+  <!-- Modal Root -->
+  <div id="modalRoot" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div id="modalPanel" class="bg-white rounded-2xl shadow-xl border border-[#e3e8e6] w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden fade-in"></div>
+  </div>
+
+  <!-- Toast Root -->
+  <div id="toastRoot" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-[#182321] text-white text-sm font-medium shadow-lg toast-enter max-w-[90vw] text-center"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'nursing_study_diary_v3';
+      const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+      const COURSE_COLORS = ['#0f766e', '#2563eb', '#7c3aed', '#db2777', '#d97706', '#059669', '#4f46e5', '#dc2626'];
+      const GRADE_POINTS = { '': null, 'A+': 4.5, 'A0': 4.0, 'B+': 3.5, 'B0': 3.0, 'C+': 2.5, 'C0': 2.0, 'D+': 1.5, 'D0': 1.0, 'F': 0.0, 'P': null };
+
+      // 국시원 공식 배점 (총 8과목 295문항, 총점 60%=177점 이상 & 매 과목 40% 이상)
+      const DEFAULT_NCLEX_SUBJECTS = [
+        { id: 'ns-adult', name: '성인간호학', period: 1, maxQ: 70, minQ: 28, done: 0, total: 10 },
+        { id: 'ns-maternal', name: '모성간호학', period: 1, maxQ: 35, minQ: 14, done: 0, total: 6 },
+        { id: 'ns-peds', name: '아동간호학', period: 2, maxQ: 35, minQ: 14, done: 0, total: 6 },
+        { id: 'ns-community', name: '지역사회간호학', period: 2, maxQ: 35, minQ: 14, done: 0, total: 6 },
+        { id: 'ns-psych', name: '정신간호학', period: 2, maxQ: 35, minQ: 14, done: 0, total: 6 },
+        { id: 'ns-mgmt', name: '간호관리학', period: 3, maxQ: 35, minQ: 14, done: 0, total: 5 },
+        { id: 'ns-fund', name: '기본간호학', period: 3, maxQ: 30, minQ: 12, done: 0, total: 6 },
+        { id: 'ns-law', name: '보건의약관계법규', period: 3, maxQ: 20, minQ: 8, done: 0, total: 4 }
+      ];
+
+      // 수원여자대학교 간호학과 공식 핵심기본간호술 20항목 (제3판 평가항목 기준)
+      const DEFAULT_CORE_SKILLS = [
+        { id: 'sk-1', name: '활력징후 측정', level: '하', status: 'todo', memo: '기본간호학실습Ⅰ · 10분' },
+        { id: 'sk-2', name: '경구투약', level: '하', status: 'todo', memo: '기본간호학실습Ⅱ · 7분' },
+        { id: 'sk-3', name: '근육주사(둔부의 복면, ventrogluteal site)', level: '중', status: 'todo', memo: '기본간호학실습Ⅱ · 7분' },
+        { id: 'sk-4', name: '피하주사(간이 혈당측정 검사 포함)', level: '중', status: 'todo', memo: '기본간호학실습Ⅱ' },
+        { id: 'sk-5', name: '피내주사 (전완의 내측면)', level: '상', status: 'todo', memo: '기본간호학실습Ⅱ' },
+        { id: 'sk-6', name: '정맥 수액 주입', level: '상', status: 'todo', memo: '기본간호학실습Ⅱ' },
+        { id: 'sk-7', name: '수혈요법', level: '중', status: 'todo', memo: '기본간호학실습Ⅱ' },
+        { id: 'sk-8', name: '간헐적 위관영양', level: '중', status: 'todo', memo: '기본간호학실습Ⅰ' },
+        { id: 'sk-9', name: '단순도뇨', level: '중', status: 'todo', memo: '기본간호학실습Ⅲ' },
+        { id: 'sk-10', name: '유치도뇨(indwelling catheterization)', level: '상', status: 'todo', memo: '기본간호학실습Ⅲ' },
+        { id: 'sk-11', name: '배출관장', level: '중', status: 'todo', memo: '기본간호학실습Ⅲ' },
+        { id: 'sk-12', name: '수술 전 간호(심호흡 격려, 수술부위 피부준비)', level: '중', status: 'todo', memo: '성인간호학실습' },
+        { id: 'sk-13', name: '수술 후 간호(JP·Hemovac 배액관, IV PCA 관리)', level: '중', status: 'todo', memo: '성인간호학실습' },
+        { id: 'sk-14', name: '입원관리하기', level: '중', status: 'todo', memo: '기본간호학실습Ⅰ' },
+        { id: 'sk-15', name: '격리실 출입시 보호 장구 착용 및 폐기물관리', level: '하', status: 'todo', memo: '기본간호학실습Ⅰ' },
+        { id: 'sk-16', name: '산소포화도 측정(Pulse oximeter)과 EKG 모니터 적용', level: '중', status: 'todo', memo: '기본간호학실습Ⅲ' },
+        { id: 'sk-17', name: '비강 캐뉼라를 이용한 산소 요법', level: '하', status: 'todo', memo: '기본간호학실습Ⅲ' },
+        { id: 'sk-18', name: '기관내 흡인 (endotracheal suction)', level: '상', status: 'todo', memo: '기본간호학실습Ⅲ' },
+        { id: 'sk-19', name: '기관절개관 관리 (tracheostomy care)', level: '상', status: 'todo', memo: '기본간호학실습Ⅲ' },
+        { id: 'sk-20', name: '기본 심폐소생술 및 제세동기 적용', level: '상', status: 'todo', memo: '통합실습 / 응급간호' }
+      ];
+
+      // 수원여자대학교 간호학과 교과목 프리셋 (공식 교과목개요 반영)
+      const SWWU_COURSE_PRESETS = [
+        { name: '기본간호학 Ⅰ', code: 'SW-BN1', credits: 2, room: '인제관', term: '2-1', notes: '간호의 기본 개념, 감염관리·안전·영양 간호' },
+        { name: '기본간호학 실습 Ⅰ', code: 'SW-BNP1', credits: 1, room: '인제관 실습실', term: '2-1', notes: '감염, 안전, 개인위생, 활동과 운동, 상처 간호' },
+        { name: '기본간호학 Ⅱ', code: 'SW-BN2', credits: 2, room: '인제관', term: '2-2', notes: '개인위생, 활동과 운동, 상처 간호, 통증 간호' },
+        { name: '기본간호학 실습 Ⅱ', code: 'SW-BNP2', credits: 1, room: '인제관 실습실', term: '2-2', notes: '다양한 투약 간호 핵심술기' },
+        { name: '기본간호학 Ⅲ', code: 'SW-BN3', credits: 2, room: '인제관', term: '2-2', notes: '투약, 임종, 수면 간호' },
+        { name: '기본간호학 실습 Ⅲ', code: 'SW-BNP3', credits: 1, room: '인제관 실습실', term: '2-2', notes: '배설 및 산소화 핵심술기' },
+        { name: '건강사정', code: 'SW-HA', credits: 2, room: '인제관', term: '2-1', notes: '면담, 간호력 작성, 신체계통별 검진' },
+        { name: '병태생리학', code: 'SW-PT', credits: 2, room: '인제관', term: '2-1', notes: '질병 원인·발병과정·형태학적 변화' },
+        { name: '임상간호용어', code: 'SW-MT', credits: 2, room: '인제관', term: '2-1', notes: '계통별 의학·진단검사·수술용어' },
+        { name: '생명윤리', code: 'SW-BE', credits: 2, room: '인제관', term: '2-2', notes: '생명윤리와 비판적 사고' },
+        { name: '간호정보학', code: 'SW-NI', credits: 2, room: '인제관', term: '2-2', notes: '간호실무·연구·행정의 정보기술 활용' },
+        { name: '성인간호학 Ⅰ', code: 'SW-AD1', credits: 3, room: '인제관', term: '2-2', notes: '내분비장애(뇌하수체·갑상선·부신·당뇨병)' },
+        { name: '성인간호학 Ⅱ', code: 'SW-AD2', credits: 3, room: '인제관', term: '3-1', notes: '영양장애·소화기계 대상자 간호과정' },
+        { name: '성인간호학 Ⅲ', code: 'SW-AD3', credits: 3, room: '인제관', term: '3-2', notes: '호흡기계 문제 해결 및 근거기반 간호' },
+        { name: '아동간호학 Ⅰ', code: 'SW-PD1', credits: 2, room: '인제관', term: '3-1', notes: '아동 성장발달·고위험 신생아 간호' },
+        { name: '모성간호학', code: 'SW-MTN', credits: 3, room: '인제관', term: '3-1', notes: '여성건강 및 산과·부인과 간호' },
+        { name: '정신간호학', code: 'SW-PSY', credits: 3, room: '인제관', term: '3-2', notes: '치료적 의사소통 및 정신건강간호' },
+        { name: '지역사회간호학', code: 'SW-COM', credits: 3, room: '인제관', term: '3-2', notes: '지역사회 건강증진 및 보건사업' },
+        { name: '간호관리학', code: 'SW-MGT', credits: 3, room: '인제관', term: '4-1', notes: '간호리더십 및 병동·조직 관리' },
+        { name: '간호연구방법론', code: 'SW-RES', credits: 2, room: '인제관', term: '4-1', notes: '근거기반 간호연구 설계·분석' },
+        { name: '보건의약관계법규', code: 'SW-LAW', credits: 2, room: '인제관', term: '4-2', notes: '간호법 및 보건의료 관계 법규' },
+        { name: '통합실습', code: 'SW-INT', credits: 2, room: '인제관 시뮬레이션실', term: '4-2', notes: '임상사례 기반 통합 간호실무' }
+      ];
+
+      // 2·3·4학년 ~ 국시·취업 로드맵
+      const DEFAULT_ROADMAP = [
+        { id: 'rm-2-1', year: '2학년', title: '해부·생리·병리·약리 기초 개념 다지기', done: false },
+        { id: 'rm-2-2', year: '2학년', title: '기본간호학 실습 Ⅰ·Ⅱ·Ⅲ & 핵심술기 20항목 입문', done: false },
+        { id: 'rm-2-3', year: '2학년', title: 'BLS / KBLS 심폐소생술 자격증 취득', done: false },
+        { id: 'rm-2-4', year: '2학년', title: '예방접종·항체검사(B형간염/MMR/수두/Tdap) 확인', done: false },
+        { id: 'rm-3-1', year: '3학년', title: '성인·모성·아동·정신·지역사회 임상실습 적응', done: false },
+        { id: 'rm-3-2', year: '3학년', title: '케이스스터디 & 간호과정(NANDA) 작성 루틴 확립', done: false },
+        { id: 'rm-3-3', year: '3학년', title: '핵심기본간호술 20개 중 상·중 난이도 마스터', done: false },
+        { id: 'rm-3-4', year: '3학년', title: '어학 점수(토익 등) 및 봉사·대외활동 기록 정리', done: false },
+        { id: 'rm-4-1', year: '4학년', title: '임상실습 누적 1,000시간 달성 확인', done: false },
+        { id: 'rm-4-2', year: '4학년', title: '상급종합·대학병원 자소서, AI면접, 직무면접 준비', done: false },
+        { id: 'rm-4-3', year: '4학년', title: '졸업종합시험 / 졸업논문 통과', done: false },
+        { id: 'rm-4-4', year: '4학년', title: '국시 8과목 5개년 기출 회독 & 모의고사 177점+ 유지', done: false }
+      ];
+
+      // 병원 실습 필수 서류/예방접종 체크리스트
+      const DEFAULT_DOC_CHECKS = [
+        { id: 'doc-hepb', name: 'B형간염 항체(Anti-HBs) 확인서', done: false, note: '' },
+        { id: 'doc-mmr', name: 'MMR(홍역·유행성이하선염·풍진) 접종/항체', done: false, note: '' },
+        { id: 'doc-var', name: '수두(Varicella) 항체/접종 기록', done: false, note: '' },
+        { id: 'doc-tdap', name: 'Tdap(파상풍·디프테리아·백일해) 접종', done: false, note: '' },
+        { id: 'doc-flu', name: '인플루엔자(독감) 당해 연도 접종', done: false, note: '' },
+        { id: 'doc-tb', name: '잠복결핵검사(IGRA) & 흉부 X-ray', done: false, note: '' },
+        { id: 'doc-bls', name: 'BLS / KBLS 자격증 유효기간 확인', done: false, note: '' },
+        { id: 'doc-cpr', name: '성범죄·아동학대 경력조회 / 실습보안서약서', done: false, note: '' }
+      ];
+
+      const CORE_FLASHCARD_PACK = [
+        { front: '성인 정상 활력징후(V/S) 범위는?', back: '체온 36.5~37.5℃ · 맥박 60~100회/분 · 호흡 12~20회/분 · 정상 혈압 <120/80 mmHg' },
+        { front: '좌심부전(Left-sided HF)의 대표적 증상 3가지는?', back: '폐울혈로 인한 호흡곤란(기좌호흡), 거품 섞인 객담(혈담), 수포음(Crackles)' },
+        { front: 'ABGA 정상 범위 (pH, PaCO₂, HCO₃⁻, PaO₂)?', back: 'pH 7.35~7.45 · PaCO₂ 35~45 mmHg · HCO₃⁻ 22~26 mEq/L · PaO₂ 80~100 mmHg' },
+        { front: '혈청 주요 전해질 정상치 (Na⁺, K⁺, Ca²⁺)?', back: 'Na⁺ 135~145 mEq/L · K⁺ 3.5~5.0 mEq/L · 총 Ca²⁺ 약 8.5~10.5 mg/dL' },
+        { front: 'ACE 억제제(Enalapril 등)의 대표 부작용은?', back: '마른기침(브래디키닌 축적), 고칼륨혈증, 혈관부종, 기립성 저혈압' },
+        { front: '수혈 중 급성 용혈성 부작용 의심 시 최우선 간호는?', back: '즉시 수혈 중단 → 생리식염수(N/S)로 IV 라인 교체 유지 → 활력징후 측정 및 의사 보고' },
+        { front: '간호사 국가고시 총 문항 수와 합격·과락 기준은?', back: '총 8과목 295문항 · 총점 60%(177점) 이상 AND 매 과목 40% 이상 득점' },
+        { front: '저혈당(혈당 <70 mg/dL) 의식 명료 환자의 응급 처치는?', back: '15g 단당류(주스 120mL, 사탕 등) 경구 투여 후 15분 뒤 혈당 재측정 (15-15 법칙)' }
+      ];
+
+      function formatYMD(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseYMD(ymd) {
+        const [y, m, d] = ymd.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatKoreanMD(ymd) {
+        const dt = parseYMD(ymd);
+        return `${dt.getMonth() + 1}/${dt.getDate()}(${DAY_NAMES[dt.getDay()]})`;
+      }
+
+      function daysBetween(fromYmd, toYmd) {
+        return Math.round((parseYMD(toYmd) - parseYMD(fromYmd)) / 86400000);
+      }
+
+      function addDaysYMD(ymd, offset) {
+        const dt = parseYMD(ymd);
+        dt.setDate(dt.getDate() + offset);
+        return formatYMD(dt);
+      }
+
+      function uid(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function todayYMD() {
+        return formatYMD(new Date());
+      }
+
+      function createEmptyState() {
+        return {
+          currentTerm: '2-1',
+          courses: [],      // { id, name, code, credits, grade, term, room, color, profId, rubric, notes }
+          timetable: [],    // { id, courseId, day, start, end, room }
+          tasks: [],        // { id, title, type, courseId, dueDate, dueTime, done, rubricNote, notes }
+          profs: [],        // { id, name, dept, email, phone, office, officeHours, notes }
+          cards: [],        // { id, courseId, front, back, dueDate, interval, ease, reps }
+          memos: {},        // { [ymd]: string }
+          nursing: {
+            examDate: '',
+            targetHours: 1000,
+            subjects: DEFAULT_NCLEX_SUBJECTS.map(s => ({ ...s })),
+            mockExams: [],  // { id, date, label, scores: { [subId]: number } }
+            skills: DEFAULT_CORE_SKILLS.map(s => ({ ...s })),
+            logs: [],       // { id, date, hospital, ward, hours, skills, memo }
+            cases: [],      // { id, date, hospital, diagnosis, so, goal, plan, eval }
+            roadmap: DEFAULT_ROADMAP.map(r => ({ ...r })),
+            docs: DEFAULT_DOC_CHECKS.map(d => ({ ...d }))
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nursing_study_diary_v2') || localStorage.getItem('nursing_study_diary_v1');
+          if (!raw) return createEmptyState();
+          const parsed = JSON.parse(raw);
+          const base = createEmptyState();
+          const mergedSubjects = DEFAULT_NCLEX_SUBJECTS.map(def => {
+            const found = parsed.nursing?.subjects?.find(s => s.id === def.id);
+            return found ? { ...def, done: found.done ?? 0, total: found.total ?? def.total } : { ...def };
+          });
+          return {
+            ...base,
+            ...parsed,
+            currentTerm: parsed.currentTerm || '2-1',
+            courses: Array.isArray(parsed.courses) ? parsed.courses : [],
+            timetable: Array.isArray(parsed.timetable) ? parsed.timetable : [],
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+            profs: Array.isArray(parsed.profs) ? parsed.profs : [],
+            cards: Array.isArray(parsed.cards) ? parsed.cards : [],
+            memos: parsed.memos && typeof parsed.memos === 'object' ? parsed.memos : {},
+            nursing: {
+              ...base.nursing,
+              ...(parsed.nursing || {}),
+              subjects: mergedSubjects,
+              mockExams: Array.isArray(parsed.nursing?.mockExams) ? parsed.nursing.mockExams : [],
+              skills: Array.isArray(parsed.nursing?.skills) && parsed.nursing.skills.length ? parsed.nursing.skills : base.nursing.skills,
+              logs: Array.isArray(parsed.nursing?.logs) ? parsed.nursing.logs : [],
+              cases: Array.isArray(parsed.nursing?.cases) ? parsed.nursing.cases : [],
+              roadmap: Array.isArray(parsed.nursing?.roadmap) && parsed.nursing.roadmap.length ? parsed.nursing.roadmap : base.nursing.roadmap,
+              docs: Array.isArray(parsed.nursing?.docs) && parsed.nursing.docs.length ? parsed.nursing.docs : base.nursing.docs
+            }
+          };
+        } catch {
+          return createEmptyState();
+        }
+      }
+
+      let state = loadState();
+      let activeTab = getHashTab();
+      let nursingSubTab = 'nclex'; // 'nclex' | 'skills' | 'clinical' | 'roadmap'
+      let skillLevelFilter = 'all';
+      let selectedDate = todayYMD();
+      let calendarMonth = new Date(parseYMD(selectedDate).getFullYear(), parseYMD(selectedDate).getMonth(), 1);
+      let taskFilterStatus = 'all';
+      let taskFilterType = 'all';
+      let reviewCourseFilter = 'all';
+      let reviewSearch = '';
+      let reviewCardFlipped = false;
+      let reviewSessionDone = 0;
+      let mockChartInstance = null;
+
+      function getHashTab() {
+        const raw = (window.location.hash || '').replace(/^#/, '').trim();
+        const valid = ['today', 'calendar', 'timetable', 'courses', 'tasks', 'profs', 'review', 'nursing', 'more'];
+        return valid.includes(raw) ? raw : 'today';
+      }
+
+      function saveState(msg) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        const statusEl = document.getElementById('saveStatus');
+        if (statusEl) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          statusEl.textContent = `저장됨(${hh}:${mm}) · 나만 보기`;
+        }
+        if (msg) showToast(msg);
+      }
+
+      let toastTimer = null;
+      function showToast(text) {
+        const el = document.getElementById('toastRoot');
+        el.textContent = text;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function copyText(text, label = '복사했어요') {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(label); } catch { showToast('복사에 실패했어요'); }
+        document.body.removeChild(ta);
+      }
+
+      function openModal(html, onBind) {
+        const root = document.getElementById('modalRoot');
+        const panel = document.getElementById('modalPanel');
+        panel.innerHTML = html;
+        root.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+        if (onBind) onBind(panel);
+      }
+
+      function closeModal() {
+        document.getElementById('modalRoot').classList.add('hidden');
+      }
+
+      document.getElementById('modalRoot').addEventListener('click', (e) => {
+        if (e.target.id === 'modalRoot') closeModal();
+      });
+
+      function courseById(id) { return state.courses.find(c => c.id === id) || null; }
+      function profById(id) { return state.profs.find(p => p.id === id) || null; }
+
+      function dueCards(courseId = 'all') {
+        const today = todayYMD();
+        return state.cards.filter(c => {
+          const matchCourse = courseId === 'all' || c.courseId === courseId;
+          return matchCourse && (!c.dueDate || c.dueDate <= today);
+        });
+      }
+
+      function hasAnyData() {
+        return state.courses.length || state.timetable.length || state.tasks.length || state.profs.length || state.cards.length || state.nursing.logs.length || state.nursing.mockExams.length;
+      }
+
+      function calcGPA() {
+        let totalPts = 0;
+        let gradedCredits = 0;
+        state.courses.forEach(c => {
+          const gp = GRADE_POINTS[c.grade || ''];
+          const cr = Number(c.credits) || 0;
+          if (gp !== null && gp !== undefined && cr > 0) {
+            totalPts += gp * cr;
+            gradedCredits += cr;
+          }
+        });
+        return {
+          gpa: gradedCredits > 0 ? (totalPts / gradedCredits).toFixed(2) : null,
+          gradedCredits,
+          totalCredits: state.courses.reduce((s, c) => s + (Number(c.credits) || 0), 0)
+        };
+      }
+
+      function evaluateMockExam(mock) {
+        let total = 0;
+        const failedSubjects = [];
+        DEFAULT_NCLEX_SUBJECTS.forEach(sub => {
+          const sc = Number(mock.scores?.[sub.id] ?? 0);
+          total += sc;
+          if (sc < sub.minQ) failedSubjects.push(sub.name);
+        });
+        const pct = ((total / 295) * 100).toFixed(1);
+        const pass = total >= 177 && failedSubjects.length === 0;
+        return { total, pct, pass, failedSubjects };
+      }
+
+      function getSampleSyllabusText() {
+        return `[성인간호학 Ⅰ]
+과목코드: SW-AD1
+학점: 3학점
+교수: 담당교수
+이메일: nursing@swwu.ac.kr
+연락처: 031-290-8201
+연구실: 인제관 3층 (화·목 14:00~16:00)
+시간: 월 09:00-10:30, 수 09:00-10:30
+강의실: 인제관 201호
+루브릭: 중간고사 30%, 기말고사 35%, 케이스스터디 25%, 출석 10%
+일정:
+- ${addDaysYMD(todayYMD(), 3)} | 과제 | 심부전 환자 케이스스터디 초안
+- ${addDaysYMD(todayYMD(), 7)} | 체크포인트 | 심전도(ECG) 리듬 판독 연습
+- ${addDaysYMD(todayYMD(), 12)} | 시험 | 성인간호학Ⅰ 중간고사
+
+[기본간호학 실습 Ⅰ]
+과목코드: SW-BNP1
+학점: 1학점
+교수: 실습담당
+이메일: nursing@swwu.ac.kr
+연락처: 031-290-8202
+연구실: 인제관 305호 (수 13:00~15:00)
+시간: 화 13:00-15:00, 목 13:00-15:00
+강의실: 인제관 실습실
+루브릭: 술기평가 50%, 실습보고서 30%, 출석 20%
+일정:
+- ${addDaysYMD(todayYMD(), 5)} | 실습 | 활력징후 및 무균술 술기 평가
+- ${addDaysYMD(todayYMD(), 10)} | 과제 | 정맥주사 간호과정 보고서
+
+[건강사정]
+과목코드: SW-HA
+학점: 2학점
+교수: 전공교수
+이메일: nursing@swwu.ac.kr
+연락처: 031-290-8203
+연구실: 인제관 (금 10:00~12:00)
+시간: 금 10:00-12:00
+강의실: 인제관 302호
+루브릭: 중간고사 40%, 기말고사 40%, 퀴즈 20%
+일정:
+- ${addDaysYMD(todayYMD(), 4)} | 체크포인트 | 항고혈압제 기전 암기
+- ${addDaysYMD(todayYMD(), 18)} | 시험 | 약리학 기말고사`;
+      }
+
+      function loadDemoData() {
+        const t = todayYMD();
+        const parsed = parseSyllabusText(getSampleSyllabusText());
+        mergeParsedSyllabus(parsed);
+
+        const grades = ['A+', 'A0', 'B+'];
+        state.courses.forEach((c, idx) => {
+          if (!c.grade) c.grade = grades[idx % grades.length];
+        });
+
+        addCoreCardPack(true);
+
+        if (!state.nursing.examDate) state.nursing.examDate = addDaysYMD(t, 28);
+        state.nursing.subjects[0].done = 4;
+        state.nursing.subjects[6].done = 3;
+
+        state.nursing.skills[0].status = 'pass';
+        state.nursing.skills[1].status = 'pass';
+        state.nursing.skills[2].status = 'practice';
+        state.nursing.skills[3].status = 'practice';
+
+        if (!state.nursing.logs.length) {
+          state.nursing.logs.push({
+            id: uid('log'),
+            date: addDaysYMD(t, -2),
+            hospital: '서울대학교병원',
+            ward: '순환기내과 병동',
+            hours: 8,
+            skills: '활력징후 측정, ECG 모니터링, I/O 체크',
+            memo: 'CHF 환자의 수분 섭취·배설량 확인과 매일 아침 체중 측정 교육 관찰.'
+          });
+        }
+
+        if (!state.nursing.cases.length) {
+          state.nursing.cases.push({
+            id: uid('case'),
+            date: addDaysYMD(t, -1),
+            hospital: '순환기내과 병동',
+            diagnosis: '심박출량 감소와 관련된 비효과적 호흡양상',
+            so: 'S: "누우면 숨이 차서 앉아 자게 돼요."\nO: SpO₂ 91%, 호흡수 26회/분, 양측 폐저부 수포음',
+            goal: '24시간 이내에 대상자의 호흡수가 12~20회/분으로 유지되고 SpO₂ 95% 이상이 된다.',
+            plan: '반좌위(Semi-Fowler) 취해주기, 처방된 산소(비강캐뉼라 2L/min) 적용, I/O 및 부종 사정',
+            eval: '산소 적용 및 반좌위 유지 2시간 후 SpO₂ 96%, 호흡수 20회/분으로 호전됨.'
+          });
+        }
+
+        if (!state.nursing.mockExams.length) {
+          state.nursing.mockExams.push(
+            {
+              id: uid('mock'),
+              date: addDaysYMD(t, -28),
+              label: '1차 모의고사',
+              scores: { 'ns-adult': 38, 'ns-maternal': 20, 'ns-peds': 19, 'ns-community': 18, 'ns-psych': 21, 'ns-mgmt': 19, 'ns-fund': 20, 'ns-law': 11 }
+            },
+            {
+              id: uid('mock'),
+              date: addDaysYMD(t, -14),
+              label: '2차 모의고사',
+              scores: { 'ns-adult': 44, 'ns-maternal': 23, 'ns-peds': 22, 'ns-community': 21, 'ns-psych': 24, 'ns-mgmt': 22, 'ns-fund': 22, 'ns-law': 13 }
+            }
+          );
+        }
+
+        state.nursing.roadmap[0].done = true;
+        state.nursing.roadmap[1].done = true;
+
+        saveState('예시 데이터를 불러왔어요');
+        render();
+      }
+
+      function addCoreCardPack(silent = false) {
+        const existing = new Set(state.cards.map(c => c.front));
+        let added = 0;
+        CORE_FLASHCARD_PACK.forEach(item => {
+          if (!existing.has(item.front)) {
+            state.cards.push({
+              id: uid('card'),
+              courseId: '',
+              front: item.front,
+              back: item.back,
+              dueDate: todayYMD(),
+              interval: 0,
+              ease: 2.5,
+              reps: 0
+            });
+            added += 1;
+          }
+        });
+        if (!silent) {
+          saveState(added ? `핵심 카드 ${added}장을 추가했어요` : '이미 핵심 카드가 모두 들어있어요');
+          render();
+        }
+      }
+
+      function parseSyllabusText(text) {
+        const blocks = text.split(/\n(?=\[[^\]]+\])/).map(b => b.trim()).filter(Boolean);
+        const dayMap = { '일': 0, '월': 1, '화': 2, '수': 3, '목': 4, '금': 5, '토': 6 };
+        const result = { courses: [], profs: [], timetable: [], tasks: [] };
+
+        blocks.forEach((block, idx) => {
+          const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+          const headerMatch = lines[0]?.match(/^\[(.+?)\]/);
+          const courseName = headerMatch ? headerMatch[1].trim() : `과목 ${idx + 1}`;
+          let code = '', credits = 3, room = '', profName = '', email = '', phone = '', office = '', officeHours = '';
+          const rubric = [], timeSlots = [], tasks = [];
+
+          lines.forEach(line => {
+            if (line.startsWith('과목코드:')) code = line.split(':').slice(1).join(':').trim();
+            else if (line.startsWith('학점:')) credits = parseInt(line.replace(/[^0-9]/g, ''), 10) || 3;
+            else if (line.startsWith('강의실:')) room = line.split(':').slice(1).join(':').trim();
+            else if (line.startsWith('교수:')) profName = line.split(':').slice(1).join(':').replace(/교수님?$/, '').trim();
+            else if (line.startsWith('이메일:')) email = line.split(':').slice(1).join(':').trim();
+            else if (line.startsWith('연락처:')) phone = line.split(':').slice(1).join(':').trim();
+            else if (line.startsWith('연구실:')) {
+              const raw = line.split(':').slice(1).join(':').trim();
+              const m = raw.match(/^(.*?)\s*\((.*?)\)$/);
+              if (m) { office = m[1].trim(); officeHours = m[2].trim(); } else office = raw;
+            } else if (line.startsWith('시간:')) {
+              line.split(':').slice(1).join(':').split(',').forEach(part => {
+                const tm = part.trim().match(/([일월화수목금토])\s*(\d{1,2}:\d{2})\s*[-~]\s*(\d{1,2}:\d{2})/);
+                if (tm) timeSlots.push({ day: dayMap[tm[1]], start: tm[2].padStart(5, '0'), end: tm[3].padStart(5, '0') });
+              });
+            } else if (line.startsWith('루브릭:')) {
+              line.split(':').slice(1).join(':').split(',').forEach(part => {
+                const rm = part.trim().match(/(.+?)\s*(\d+)\s*%/);
+                if (rm) rubric.push({ label: rm[1].trim(), weight: Number(rm[2]) });
+              });
+            } else if (line.startsWith('-')) {
+              const parts = line.replace(/^-/, '').split('|').map(s => s.trim());
+              if (parts.length >= 3 && /^\d{4}-\d{2}-\d{2}$/.test(parts[0])) {
+                const type = ['시험', '과제', '실습', '체크포인트', '취업'].includes(parts[1]) ? parts[1] : '과제';
+                tasks.push({ dueDate: parts[0], type, title: parts.slice(2).join(' ') });
+              }
+            }
+          });
+
+          const tempCourseId = uid('course');
+          let tempProfId = '';
+          if (profName) {
+            tempProfId = uid('prof');
+            result.profs.push({ id: tempProfId, name: profName, dept: '간호학과', email, phone, office, officeHours, notes: `${courseName} 담당` });
+          }
+
+          result.courses.push({
+            id: tempCourseId,
+            name: courseName,
+            code,
+            credits,
+            grade: '',
+            term: state.currentTerm,
+            room,
+            color: COURSE_COLORS[(state.courses.length + result.courses.length) % COURSE_COLORS.length],
+            profId: tempProfId,
+            rubric,
+            notes: ''
+          });
+
+          timeSlots.forEach(s => result.timetable.push({ id: uid('tt'), courseId: tempCourseId, day: s.day, start: s.start, end: s.end, room }));
+          tasks.forEach(tk => result.tasks.push({
+            id: uid('task'), title: tk.title, type: tk.type, courseId: tempCourseId,
+            dueDate: tk.dueDate, dueTime: '', done: false,
+            rubricNote: rubric.length ? rubric.map(r => `${r.label} ${r.weight}%`).join(' · ') : '',
+            notes: ''
+          }));
+        });
+        return result;
+      }
+
+      function mergeParsedSyllabus(parsed) {
+        const profIdMap = {};
+        parsed.profs.forEach(p => {
+          const existing = state.profs.find(ep => ep.name === p.name && (ep.email === p.email || !p.email));
+          if (existing) {
+            profIdMap[p.id] = existing.id;
+            if (!existing.email && p.email) existing.email = p.email;
+            if (!existing.phone && p.phone) existing.phone = p.phone;
+            if (!existing.office && p.office) existing.office = p.office;
+            if (!existing.officeHours && p.officeHours) existing.officeHours = p.officeHours;
+          } else {
+            profIdMap[p.id] = p.id;
+            state.profs.push(p);
+          }
+        });
+
+        const courseIdMap = {};
+        parsed.courses.forEach(c => {
+          const existing = state.courses.find(ec => ec.name === c.name);
+          const mappedProfId = c.profId ? (profIdMap[c.profId] || c.profId) : '';
+          if (existing) courseIdMap[c.id] = existing.id;
+          else { courseIdMap[c.id] = c.id; state.courses.push({ ...c, profId: mappedProfId }); }
+        });
+
+        parsed.timetable.forEach(tt => {
+          const cid = courseIdMap[tt.courseId] || tt.courseId;
+          if (!state.timetable.some(e => e.courseId === cid && e.day === tt.day && e.start === tt.start)) {
+            state.timetable.push({ ...tt, courseId: cid });
+          }
+        });
+
+        parsed.tasks.forEach(tk => {
+          const cid = courseIdMap[tk.courseId] || tk.courseId;
+          if (!state.tasks.some(e => e.title === tk.title && e.dueDate === tk.dueDate)) {
+            state.tasks.push({ ...tk, courseId: cid });
+          }
+        });
+      }
+
+      // ---------- Badges ----------
+
+      function typeBadge(type) {
+        const map = {
+          '시험': 'bg-rose-50 text-rose-700 border-rose-200',
+          '과제': 'bg-sky-50 text-sky-700 border-sky-200',
+          '실습': 'bg-teal-50 text-teal-700 border-teal-200',
+          '체크포인트': 'bg-amber-50 text-amber-700 border-amber-200',
+          '취업': 'bg-violet-50 text-violet-700 border-violet-200'
+        };
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${map[type] || 'bg-slate-50 text-slate-700 border-slate-200'}">${escapeHtml(type)}</span>`;
+      }
+
+      function dDayLabel(targetYmd) {
+        const diff = daysBetween(todayYMD(), targetYmd);
+        if (diff === 0) return { text: 'D-Day', cls: 'text-rose-700 bg-rose-50 border-rose-200' };
+        if (diff > 0) return { text: `D-${diff}`, cls: diff <= 7 ? 'text-rose-700 bg-rose-50 border-rose-200' : 'text-[#0f766e] bg-[#e6f4f2] border-[#b7e2dc]' };
+        return { text: `D+${Math.abs(diff)}`, cls: 'text-slate-500 bg-slate-100 border-slate-200' };
+      }
+
+      // ---------- Modals ----------
+
+      function openSyllabusModal() {
+        openModal(`
+          <div class="flex items-center justify-between px-5 py-4 border-b border-[#e3e8e6]">
+            <div>
+              <h2 class="text-base font-bold">강의계획서 올리기</h2>
+              <p class="text-xs text-[#60706c] mt-0.5">시간표·일정·루브릭·교수님 연락처를 한 번에 정리해요.</p>
+            </div>
+            <button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="p-5 overflow-y-auto space-y-4">
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#d6e0dd] bg-[#f8faf9] hover:bg-[#edf2f0] cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>.txt / .md 파일 선택</span>
+                <input id="syllabusFileInput" type="file" accept=".txt,.md,.text" class="hidden" />
+              </label>
+              <button id="fillSampleSyllabusBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#0f766e] bg-[#e6f4f2] hover:bg-[#d5ece9]">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                예시 강의계획서 채우기
+              </button>
+            </div>
+            <textarea id="syllabusTextInput" rows="10" class="w-full rounded-xl border border-[#d6e0dd] px-3.5 py-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30" placeholder="[과목명]&#10;과목코드: NUR201&#10;학점: 3학점&#10;교수: 홍길동 교수님&#10;시간: 월 09:00-10:30, 수 09:00-10:30&#10;루브릭: 중간고사 30%, 기말고사 40%, 과제 20%, 출석 10%&#10;일정:&#10;- 2027-01-05 | 과제 | 케이스스터디 제출"></textarea>
+          </div>
+          <div class="px-5 py-3.5 border-t border-[#e3e8e6] flex items-center justify-end gap-2 bg-[#fafcfb]">
+            <button data-close class="px-4 py-2 rounded-lg text-xs font-medium text-[#475854] hover:bg-[#edf2f0]">취소</button>
+            <button id="parseSyllabusSubmitBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">자동 정리하기</button>
+          </div>
+        `, (panel) => {
+          panel.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+          panel.querySelector('#syllabusFileInput').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              panel.querySelector('#syllabusTextInput').value = String(reader.result || '');
+              showToast(`${file.name} 파일을 불러왔어요`);
+            };
+            reader.readAsText(file);
+          });
+          panel.querySelector('#fillSampleSyllabusBtn').addEventListener('click', () => {
+            panel.querySelector('#syllabusTextInput').value = getSampleSyllabusText();
+          });
+          panel.querySelector('#parseSyllabusSubmitBtn').addEventListener('click', () => {
+            const txt = panel.querySelector('#syllabusTextInput').value.trim();
+            if (!txt) { showToast('강의계획서 내용을 입력해 주세요'); return; }
+            const parsed = parseSyllabusText(txt);
+            mergeParsedSyllabus(parsed);
+            saveState(`과목 ${parsed.courses.length}개 · 일정 ${parsed.tasks.length}개를 정리했어요`);
+            closeModal();
+            render();
+          });
+        });
+      }
+
+      function openCourseModal(existing = null) {
+        const isEdit = Boolean(existing);
+        const rubricText = existing?.rubric?.length ? existing.rubric.map(r => `${r.label} ${r.weight}%`).join(', ') : '';
+        const selectedColor = existing?.color || COURSE_COLORS[state.courses.length % COURSE_COLORS.length];
+
+        openModal(`
+          <div class="flex items-center justify-between px-5 py-4 border-b border-[#e3e8e6]">
+            <h2 class="text-base font-bold">${isEdit ? '과목 수정' : '과목 추가'}</h2>
+            <button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="courseForm" class="p-5 overflow-y-auto space-y-3.5 text-sm">
+            <div>
+              <label class="block text-xs font-semibold text-[#334642] mb-1">과목명 *</label>
+              <input name="name" required value="${escapeHtml(existing?.name || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" placeholder="예: 성인간호학Ⅰ" />
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-[#334642] mb-1">코드</label>
+                <input name="code" value="${escapeHtml(existing?.code || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" placeholder="NUR201" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334642] mb-1">학점</label>
+                <input name="credits" type="number" min="1" max="10" value="${existing?.credits ?? 3}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334642] mb-1">예상 성적</label>
+                <select name="grade" class="w-full rounded-xl border border-[#d6e0dd] px-2.5 py-2 text-sm bg-white">
+                  ${Object.keys(GRADE_POINTS).map(g => `<option value="${g}" ${(existing?.grade || '') === g ? 'selected' : ''}>${g || '미입력'}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[#334642] mb-1">강의실</label>
+                <input name="room" value="${escapeHtml(existing?.room || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334642] mb-1">담당 교수님</label>
+                <select name="profId" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm bg-white">
+                  <option value="">선택 안 함</option>
+                  ${state.profs.map(p => `<option value="${p.id}" ${existing?.profId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#334642] mb-1">색상</label>
+              <div class="flex items-center gap-2 flex-wrap">
+                ${COURSE_COLORS.map(col => `
+                  <label class="cursor-pointer">
+                    <input type="radio" name="color" value="${col}" ${selectedColor === col ? 'checked' : ''} class="sr-only peer" />
+                    <span class="block w-7 h-7 rounded-full border-2 border-transparent peer-checked:border-[#182321] peer-checked:scale-110 transition" style="background:${col}"></span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#334642] mb-1">평가 비율(루브릭)</label>
+              <input name="rubric" value="${escapeHtml(rubricText)}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" placeholder="중간고사 30%, 기말고사 35%, 과제 25%, 출석 10%" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#334642] mb-1">메모</label>
+              <textarea name="notes" rows="2" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm">${escapeHtml(existing?.notes || '')}</textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-close class="px-4 py-2 rounded-lg text-xs font-medium text-[#475854] hover:bg-[#edf2f0]">취소</button>
+              <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">저장</button>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+          panel.querySelector('#courseForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const rubric = [];
+            String(fd.get('rubric') || '').split(',').forEach(part => {
+              const m = part.trim().match(/(.+?)\s*(\d+)\s*%/);
+              if (m) rubric.push({ label: m[1].trim(), weight: Number(m[2]) });
+            });
+            const data = {
+              id: existing?.id || uid('course'),
+              name: String(fd.get('name')).trim(),
+              code: String(fd.get('code') || '').trim(),
+              credits: Number(fd.get('credits')) || 3,
+              grade: String(fd.get('grade') || ''),
+              term: existing?.term || state.currentTerm,
+              room: String(fd.get('room') || '').trim(),
+              profId: String(fd.get('profId') || ''),
+              color: String(fd.get('color') || COURSE_COLORS[0]),
+              rubric,
+              notes: String(fd.get('notes') || '').trim()
+            };
+            if (isEdit) {
+              const i = state.courses.findIndex(c => c.id === existing.id);
+              if (i >= 0) state.courses[i] = data;
+            } else state.courses.push(data);
+            saveState(isEdit ? '과목을 수정했어요' : '과목을 추가했어요');
+            closeModal();
+            render();
+          });
+        });
+      }
+
+      function openTimetableModal(existing = null, defaultDay = 1, defaultStart = '09:00') {
+        const isEdit = Boolean(existing);
+        if (!state.courses.length) {
+          showToast('먼저 과목을 추가해 주세요');
+          openCourseModal();
+          return;
+        }
+        openModal(`
+          <div class="flex items-center justify-between px-5 py-4 border-b border-[#e3e8e6]">
+            <h2 class="text-base font-bold">${isEdit ? '수업 수정' : '수업 추가'}</h2>
+            <button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="ttForm" class="p-5 space-y-3.5 text-sm">
+            <div>
+              <label class="block text-xs font-semibold text-[#334642] mb-1">과목 *</label>
+              <select name="courseId" required class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm bg-white">
+                ${state.courses.map(c => `<option value="${c.id}" ${existing?.courseId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[#334642] mb-1">요일</label>
+                <select name="day" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm bg-white">
+                  ${[1,2,3,4,5,6].map(d => `<option value="${d}" ${(existing?.day ?? defaultDay) === d ? 'selected' : ''}>${DAY_NAMES[d]}요일</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334642] mb-1">시작</label>
+                <input name="start" type="time" required value="${existing?.start || defaultStart}" class="w-full rounded-xl border border-[#d6e0dd] px-2.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334642] mb-1">종료</label>
+                <input name="end" type="time" required value="${existing?.end || '10:30'}" class="w-full rounded-xl border border-[#d6e0dd] px-2.5 py-2 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#334642] mb-1">강의실</label>
+              <input name="room" value="${escapeHtml(existing?.room || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" />
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              ${isEdit ? `<button type="button" id="deleteTtBtn" class="px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">삭제</button>` : '<span></span>'}
+              <div class="flex gap-2">
+                <button type="button" data-close class="px-4 py-2 rounded-lg text-xs font-medium text-[#475854] hover:bg-[#edf2f0]">취소</button>
+                <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">저장</button>
+              </div>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+          if (isEdit) {
+            panel.querySelector('#deleteTtBtn').addEventListener('click', () => {
+              state.timetable = state.timetable.filter(x => x.id !== existing.id);
+              saveState('수업을 삭제했어요'); closeModal(); render();
+            });
+          }
+          panel.querySelector('#ttForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const data = {
+              id: existing?.id || uid('tt'),
+              courseId: String(fd.get('courseId')),
+              day: Number(fd.get('day')),
+              start: String(fd.get('start')),
+              end: String(fd.get('end')),
+              room: String(fd.get('room') || '').trim()
+            };
+            if (isEdit) {
+              const i = state.timetable.findIndex(x => x.id === existing.id);
+              if (i >= 0) state.timetable[i] = data;
+            } else state.timetable.push(data);
+            saveState(isEdit ? '수업을 수정했어요' : '시간표에 추가했어요'); closeModal(); render();
+          });
+        });
+      }
+
+      function openTaskModal(existing = null, defaultDate = null, defaultType = '과제') {
+        const isEdit = Boolean(existing);
+        const due = existing?.dueDate || defaultDate || selectedDate;
+        openModal(`
+          <div class="flex items-center justify-between px-5 py-4 border-b border-[#e3e8e6]">
+            <h2 class="text-base font-bold">${isEdit ? '일정·과제 수정' : '일정·과제 추가'}</h2>
+            <button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="taskForm" class="p-5 overflow-y-auto space-y-3.5 text-sm">
+            <div>
+              <label class="block text-xs font-semibold text-[#334642] mb-1">제목 *</label>
+              <input name="title" required value="${escapeHtml(existing?.title || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" placeholder="예: 케이스스터디 제출 / 병원 AI면접" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[#334642] mb-1">유형</label>
+                <select name="type" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm bg-white">
+                  ${['과제', '시험', '실습', '체크포인트', '취업'].map(tp => `<option value="${tp}" ${(existing?.type || defaultType) === tp ? 'selected' : ''}>${tp}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334642] mb-1">과목</label>
+                <select name="courseId" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm bg-white">
+                  <option value="">선택 안 함</option>
+                  ${state.courses.map(c => `<option value="${c.id}" ${existing?.courseId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[#334642] mb-1">마감일 *</label>
+                <input name="dueDate" type="date" required value="${due}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334642] mb-1">시간(선택)</label>
+                <input name="dueTime" type="time" value="${existing?.dueTime || ''}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#334642] mb-1">평가 기준/루브릭 메모</label>
+              <input name="rubricNote" value="${escapeHtml(existing?.rubricNote || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" placeholder="예: APA 양식, 간호진단 3개 이상" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#334642] mb-1">상세 메모</label>
+              <textarea name="notes" rows="2" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm">${escapeHtml(existing?.notes || '')}</textarea>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              ${isEdit ? `<button type="button" id="deleteTaskBtn" class="px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">삭제</button>` : '<span></span>'}
+              <div class="flex gap-2">
+                <button type="button" data-close class="px-4 py-2 rounded-lg text-xs font-medium text-[#475854] hover:bg-[#edf2f0]">취소</button>
+                <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">저장</button>
+              </div>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+          if (isEdit) {
+            panel.querySelector('#deleteTaskBtn').addEventListener('click', () => {
+              state.tasks = state.tasks.filter(t => t.id !== existing.id);
+              saveState('일정을 삭제했어요'); closeModal(); render();
+            });
+          }
+          panel.querySelector('#taskForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const data = {
+              id: existing?.id || uid('task'),
+              title: String(fd.get('title')).trim(),
+              type: String(fd.get('type')),
+              courseId: String(fd.get('courseId') || ''),
+              dueDate: String(fd.get('dueDate')),
+              dueTime: String(fd.get('dueTime') || ''),
+              done: existing?.done || false,
+              rubricNote: String(fd.get('rubricNote') || '').trim(),
+              notes: String(fd.get('notes') || '').trim()
+            };
+            if (isEdit) {
+              const i = state.tasks.findIndex(t => t.id === existing.id);
+              if (i >= 0) state.tasks[i] = data;
+            } else state.tasks.push(data);
+            saveState(isEdit ? '일정을 수정했어요' : '일정을 추가했어요'); closeModal(); render();
+          });
+        });
+      }
+
+      function openProfModal(existing = null) {
+        const isEdit = Boolean(existing);
+        openModal(`
+          <div class="flex items-center justify-between px-5 py-4 border-b border-[#e3e8e6]">
+            <h2 class="text-base font-bold">${isEdit ? '교수님 정보 수정' : '교수님 추가'}</h2>
+            <button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="profForm" class="p-5 overflow-y-auto space-y-3.5 text-sm">
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">성함 *</label><input name="name" required value="${escapeHtml(existing?.name || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold mb-1">소속</label><input name="dept" value="${escapeHtml(existing?.dept || '간호학과')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">이메일</label><input name="email" type="email" value="${escapeHtml(existing?.email || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold mb-1">연락처</label><input name="phone" value="${escapeHtml(existing?.phone || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">연구실</label><input name="office" value="${escapeHtml(existing?.office || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold mb-1">상담시간</label><input name="officeHours" value="${escapeHtml(existing?.officeHours || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+            </div>
+            <div><label class="block text-xs font-semibold mb-1">메모</label><textarea name="notes" rows="2" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm">${escapeHtml(existing?.notes || '')}</textarea></div>
+            <div class="flex items-center justify-between pt-2">
+              ${isEdit ? `<button type="button" id="deleteProfBtn" class="px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">삭제</button>` : '<span></span>'}
+              <div class="flex gap-2">
+                <button type="button" data-close class="px-4 py-2 rounded-lg text-xs font-medium text-[#475854] hover:bg-[#edf2f0]">취소</button>
+                <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">저장</button>
+              </div>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+          if (isEdit) {
+            panel.querySelector('#deleteProfBtn').addEventListener('click', () => {
+              state.profs = state.profs.filter(p => p.id !== existing.id);
+              state.courses.forEach(c => { if (c.profId === existing.id) c.profId = ''; });
+              saveState('교수님 정보를 삭제했어요'); closeModal(); render();
+            });
+          }
+          panel.querySelector('#profForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const data = {
+              id: existing?.id || uid('prof'), name: String(fd.get('name')).trim(),
+              dept: String(fd.get('dept') || '').trim(), email: String(fd.get('email') || '').trim(),
+              phone: String(fd.get('phone') || '').trim(), office: String(fd.get('office') || '').trim(),
+              officeHours: String(fd.get('officeHours') || '').trim(), notes: String(fd.get('notes') || '').trim()
+            };
+            if (isEdit) {
+              const i = state.profs.findIndex(p => p.id === existing.id);
+              if (i >= 0) state.profs[i] = data;
+            } else state.profs.push(data);
+            saveState(isEdit ? '교수님 정보를 수정했어요' : '교수님을 추가했어요'); closeModal(); render();
+          });
+        });
+      }
+
+      function openCardModal(existing = null) {
+        const isEdit = Boolean(existing);
+        openModal(`
+          <div class="flex items-center justify-between px-5 py-4 border-b border-[#e3e8e6]">
+            <h2 class="text-base font-bold">${isEdit ? '복습 카드 수정' : '복습 카드 추가'}</h2>
+            <button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="cardForm" class="p-5 space-y-3.5 text-sm">
+            <div>
+              <label class="block text-xs font-semibold mb-1">과목</label>
+              <select name="courseId" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm bg-white">
+                <option value="">일반/국시 공통</option>
+                ${state.courses.map(c => `<option value="${c.id}" ${existing?.courseId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="block text-xs font-semibold mb-1">앞면 (질문/개념) *</label><textarea name="front" required rows="3" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm">${escapeHtml(existing?.front || '')}</textarea></div>
+            <div><label class="block text-xs font-semibold mb-1">뒷면 (정답/핵심) *</label><textarea name="back" required rows="3" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm">${escapeHtml(existing?.back || '')}</textarea></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-close class="px-4 py-2 rounded-lg text-xs font-medium text-[#475854] hover:bg-[#edf2f0]">취소</button>
+              <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">저장</button>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+          panel.querySelector('#cardForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const data = {
+              id: existing?.id || uid('card'), courseId: String(fd.get('courseId') || ''),
+              front: String(fd.get('front')).trim(), back: String(fd.get('back')).trim(),
+              dueDate: existing?.dueDate || todayYMD(), interval: existing?.interval || 0,
+              ease: existing?.ease || 2.5, reps: existing?.reps || 0
+            };
+            if (isEdit) {
+              const i = state.cards.findIndex(c => c.id === existing.id);
+              if (i >= 0) state.cards[i] = data;
+            } else state.cards.push(data);
+            saveState(isEdit ? '카드를 수정했어요' : '복습 카드를 추가했어요'); closeModal(); render();
+          });
+        });
+      }
+
+      function openLogModal(existing = null) {
+        const isEdit = Boolean(existing);
+        openModal(`
+          <div class="flex items-center justify-between px-5 py-4 border-b border-[#e3e8e6]">
+            <h2 class="text-base font-bold">${isEdit ? '실습 기록 수정' : '임상실습 기록 추가'}</h2>
+            <button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="logForm" class="p-5 space-y-3.5 text-sm">
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">날짜 *</label><input name="date" type="date" required value="${existing?.date || todayYMD()}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold mb-1">실습 시간(h) *</label><input name="hours" type="number" step="0.5" min="0.5" max="24" required value="${existing?.hours ?? 8}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">병원 *</label><input name="hospital" required value="${escapeHtml(existing?.hospital || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold mb-1">병동/부서 *</label><input name="ward" required value="${escapeHtml(existing?.ward || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+            </div>
+            <div><label class="block text-xs font-semibold mb-1">수행한 핵심 간호술기</label><input name="skills" value="${escapeHtml(existing?.skills || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold mb-1">성찰/메모</label><textarea name="memo" rows="2" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm">${escapeHtml(existing?.memo || '')}</textarea></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-close class="px-4 py-2 rounded-lg text-xs font-medium text-[#475854] hover:bg-[#edf2f0]">취소</button>
+              <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">저장</button>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+          panel.querySelector('#logForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const data = {
+              id: existing?.id || uid('log'), date: String(fd.get('date')), hours: Number(fd.get('hours')) || 8,
+              hospital: String(fd.get('hospital')).trim(), ward: String(fd.get('ward')).trim(),
+              skills: String(fd.get('skills') || '').trim(), memo: String(fd.get('memo') || '').trim()
+            };
+            if (isEdit) {
+              const i = state.nursing.logs.findIndex(l => l.id === existing.id);
+              if (i >= 0) state.nursing.logs[i] = data;
+            } else state.nursing.logs.unshift(data);
+            saveState(isEdit ? '실습 기록을 수정했어요' : '실습 기록을 추가했어요'); closeModal(); render();
+          });
+        });
+      }
+
+      function openCaseModal(existing = null) {
+        const isEdit = Boolean(existing);
+        openModal(`
+          <div class="flex items-center justify-between px-5 py-4 border-b border-[#e3e8e6]">
+            <h2 class="text-base font-bold">${isEdit ? '케이스스터디 수정' : '간호과정(케이스스터디) 작성'}</h2>
+            <button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="caseForm" class="p-5 overflow-y-auto space-y-3 text-sm">
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">날짜</label><input name="date" type="date" value="${existing?.date || todayYMD()}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold mb-1">병동/과목</label><input name="hospital" value="${escapeHtml(existing?.hospital || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" placeholder="예: 순환기내과" /></div>
+            </div>
+            <div><label class="block text-xs font-semibold mb-1">간호진단 (NANDA) *</label><input name="diagnosis" required value="${escapeHtml(existing?.diagnosis || '')}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" placeholder="예: 심박출량 감소와 관련된 비효과적 호흡양상" /></div>
+            <div><label class="block text-xs font-semibold mb-1">주관적·객관적 자료 (S/O)</label><textarea name="so" rows="3" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-xs" placeholder="S: 환자 진술&#10;O: 활력징후, 검사결과, 관찰내용">${escapeHtml(existing?.so || '')}</textarea></div>
+            <div><label class="block text-xs font-semibold mb-1">간호목표</label><textarea name="goal" rows="2" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-xs">${escapeHtml(existing?.goal || '')}</textarea></div>
+            <div><label class="block text-xs font-semibold mb-1">간호계획 / 중재</label><textarea name="plan" rows="2" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-xs">${escapeHtml(existing?.plan || '')}</textarea></div>
+            <div><label class="block text-xs font-semibold mb-1">간호평가</label><textarea name="eval" rows="2" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-xs">${escapeHtml(existing?.eval || '')}</textarea></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-close class="px-4 py-2 rounded-lg text-xs font-medium text-[#475854] hover:bg-[#edf2f0]">취소</button>
+              <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">저장</button>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+          panel.querySelector('#caseForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const data = {
+              id: existing?.id || uid('case'), date: String(fd.get('date') || todayYMD()),
+              hospital: String(fd.get('hospital') || '').trim(), diagnosis: String(fd.get('diagnosis')).trim(),
+              so: String(fd.get('so') || '').trim(), goal: String(fd.get('goal') || '').trim(),
+              plan: String(fd.get('plan') || '').trim(), eval: String(fd.get('eval') || '').trim()
+            };
+            if (isEdit) {
+              const i = state.nursing.cases.findIndex(x => x.id === existing.id);
+              if (i >= 0) state.nursing.cases[i] = data;
+            } else state.nursing.cases.unshift(data);
+            saveState(isEdit ? '케이스스터디를 수정했어요' : '케이스스터디를 저장했어요'); closeModal(); render();
+          });
+        });
+      }
+
+      function openMockExamModal() {
+        openModal(`
+          <div class="flex items-center justify-between px-5 py-4 border-b border-[#e3e8e6]">
+            <div>
+              <h2 class="text-base font-bold">국시 모의고사 점수 기록</h2>
+              <p class="text-[11px] text-[#60706c]">총 295문항 · 합격기준 177점(60%) & 과목별 40% 이상</p>
+            </div>
+            <button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="mockForm" class="p-5 overflow-y-auto space-y-3 text-sm">
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">회차/이름 *</label><input name="label" required value="${state.nursing.mockExams.length + 1}차 모의고사" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold mb-1">응시일 *</label><input name="date" type="date" required value="${todayYMD()}" class="w-full rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              ${DEFAULT_NCLEX_SUBJECTS.map(sub => `
+                <div class="p-2.5 rounded-xl bg-[#f7faf9] border border-[#e6ecea]">
+                  <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
+                    <span>${sub.name}</span>
+                    <span class="text-[#60706c]">/${sub.maxQ} (과락&lt;${sub.minQ})</span>
+                  </div>
+                  <input name="sc_${sub.id}" type="number" min="0" max="${sub.maxQ}" value="${Math.round(sub.maxQ * 0.65)}" required class="w-full rounded-lg border border-[#d6e0dd] bg-white px-2.5 py-1.5 text-sm" />
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-close class="px-4 py-2 rounded-lg text-xs font-medium text-[#475854] hover:bg-[#edf2f0]">취소</button>
+              <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">저장 및 판정</button>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+          panel.querySelector('#mockForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const scores = {};
+            DEFAULT_NCLEX_SUBJECTS.forEach(sub => {
+              scores[sub.id] = Math.min(sub.maxQ, Math.max(0, Number(fd.get(`sc_${sub.id}`)) || 0));
+            });
+            const mock = { id: uid('mock'), date: String(fd.get('date')), label: String(fd.get('label')).trim(), scores };
+            state.nursing.mockExams.push(mock);
+            state.nursing.mockExams.sort((a, b) => a.date.localeCompare(b.date));
+            const res = evaluateMockExam(mock);
+            saveState(`${res.total}/295점 (${res.pass ? '합격권!' : '보완 필요'}) 저장했어요`);
+            closeModal();
+            render();
+          });
+        });
+      }
+
+      function openConfirmModal(title, message, onConfirm, confirmLabel = '확인') {
+        openModal(`
+          <div class="p-6 space-y-4">
+            <h2 class="text-base font-bold">${escapeHtml(title)}</h2>
+            <p class="text-sm text-[#475854] leading-relaxed">${escapeHtml(message)}</p>
+            <div class="flex justify-end gap-2 pt-2">
+              <button data-close class="px-4 py-2 rounded-lg text-xs font-medium text-[#475854] hover:bg-[#edf2f0]">취소</button>
+              <button id="confirmActionBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">${escapeHtml(confirmLabel)}</button>
+            </div>
+          </div>
+        `, (panel) => {
+          panel.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+          panel.querySelector('#confirmActionBtn').addEventListener('click', () => { closeModal(); onConfirm(); });
+        });
+      }
+
+      // ---------- Views ----------
+
+      function renderToday(main) {
+        const dow = parseYMD(selectedDate).getDay();
+        const todayClasses = state.timetable.filter(t => t.day === dow).sort((a, b) => a.start.localeCompare(b.start));
+        const upcoming = state.tasks.filter(t => !t.done && daysBetween(selectedDate, t.dueDate) >= 0 && daysBetween(selectedDate, t.dueDate) <= 14).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+        const weekStart = addDaysYMD(selectedDate, -((dow + 6) % 7));
+        const weekEnd = addDaysYMD(weekStart, 6);
+        const checkpoints = state.tasks.filter(t => t.type === '체크포인트' && t.dueDate >= weekStart && t.dueDate <= weekEnd);
+        const dueCount = dueCards().length;
+        const examDate = state.nursing.examDate;
+        const totalHours = state.nursing.logs.reduce((s, l) => s + (Number(l.hours) || 0), 0);
+        const passedSkills = state.nursing.skills.filter(s => s.status === 'pass').length;
+        const lastMock = state.nursing.mockExams[state.nursing.mockExams.length - 1];
+        const lastMockRes = lastMock ? evaluateMockExam(lastMock) : null;
+        const memoVal = state.memos[selectedDate] || '';
+        const isEmpty = !hasAnyData();
+
+        main.innerHTML = `
+          <div class="space-y-5 fade-in">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight">${formatKoreanMD(selectedDate)}의 다이어리 ✿</h2>
+                <p class="text-sm text-[#60706c] mt-1">
+                  ${isEmpty
+                    ? '아직 비어 있어요. <strong class="text-[#182321]">강의계획서 올리기</strong>를 누르면 시간표, 시험·과제 일정, 루브릭, 교수님 연락처가 한 번에 정리됩니다.'
+                    : `오늘 수업 ${todayClasses.length}개 · 다가오는 일정 ${upcoming.length}개 · 복습할 카드 ${dueCount}장`}
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="prevDayBtn" class="p-2 rounded-lg border border-[#d6e0dd] bg-white hover:bg-[#f1f5f3]"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                <button id="goTodayBtn" class="px-3 py-1.5 rounded-lg border border-[#d6e0dd] bg-white hover:bg-[#f1f5f3] text-xs font-medium">오늘</button>
+                <button id="nextDayBtn" class="p-2 rounded-lg border border-[#d6e0dd] bg-white hover:bg-[#f1f5f3]"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- 2~4학년 핵심 지표 요약 스트립 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <a href="#nursing" class="card p-3.5 hover:-translate-y-0.5 transition" style="background:#fff0f4 !important; border-color:#f6cad6 !important;">
+                <div class="text-xs text-[#9c6272]">🎯 국시 D-Day</div>
+                <div class="text-lg font-bold mt-0.5 ${examDate ? 'text-[#0f766e]' : 'text-[#899793]'}">${examDate ? dDayLabel(examDate).text : '미설정'}</div>
+              </a>
+              <a href="#nursing" class="card p-3.5 hover:-translate-y-0.5 transition" style="background:#eaf8f4 !important; border-color:#bfe5da !important;">
+                <div class="text-xs text-[#4b8577]">🏥 누적 임상실습</div>
+                <div class="text-lg font-bold mt-0.5">${totalHours}<span class="text-xs font-normal text-[#60706c]"> / 1000h</span></div>
+              </a>
+              <a href="#nursing" class="card p-3.5 hover:-translate-y-0.5 transition" style="background:#fff8db !important; border-color:#f3dca0 !important;">
+                <div class="text-xs text-[#987834]">💉 핵심술기 통과</div>
+                <div class="text-lg font-bold mt-0.5">${passedSkills}<span class="text-xs font-normal text-[#60706c]"> / 20개</span></div>
+              </a>
+              <a href="#nursing" class="card p-3.5 hover:-translate-y-0.5 transition" style="background:#f3efff !important; border-color:#d6cbf5 !important;">
+                <div class="text-xs text-[#6f5fa8]">📈 최근 모의고사</div>
+                <div class="text-lg font-bold mt-0.5 ${lastMockRes ? (lastMockRes.pass ? 'text-emerald-700' : 'text-rose-600') : 'text-[#899793]'}">${lastMockRes ? `${lastMockRes.total}점` : '기록 없음'}</div>
+              </a>
+            </div>
+
+            ${isEmpty ? `
+              <div class="card p-5 bg-gradient-to-br from-[#e6f4f2] to-white border-[#cde5e1] flex items-center justify-between gap-4 flex-wrap">
+                <div class="space-y-1">
+                  <div class="text-sm font-bold text-[#0f766e]">2·3·4학년부터 국시까지 한 곳에서</div>
+                  <p class="text-xs text-[#3b524e]">강의계획서를 올리거나 예시 데이터를 불러와 학점계산, 핵심술기 20개, 모의고사 추이, 케이스스터디를 바로 써보세요.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="emptySampleBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#0f766e]/30 bg-white text-[#0f766e] hover:bg-[#f0f9f8]">예시 데이터 불러오기</button>
+                  <button id="emptySyllabusBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">강의계획서 올리기</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <section class="card tape-card p-5 pt-6 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-base font-bold flex items-center gap-1.5"><span>⏰</span>오늘 수업</h3>
+                  <button id="todayAddClassBtn" class="text-xs font-medium text-[#0f766e] hover:underline">+ 추가</button>
+                </div>
+                ${todayClasses.length ? `<div class="space-y-2.5">${todayClasses.map(tt => {
+                  const c = courseById(tt.courseId);
+                  return `<div class="flex items-center gap-3 p-3 rounded-xl bg-[#f7faf9] border border-[#e6ecea]">
+                    <span class="w-1.5 h-10 rounded-full shrink-0" style="background:${c?.color || '#0f766e'}"></span>
+                    <div class="min-w-0 flex-1"><div class="text-sm font-semibold truncate">${escapeHtml(c?.name || '미지정 과목')}</div><div class="text-xs text-[#60706c]">${tt.start} – ${tt.end} · ${escapeHtml(tt.room || c?.room || '강의실 미정')}</div></div>
+                  </div>`;
+                }).join('')}</div>` : `<p class="text-sm text-[#768783] py-6 text-center bg-[#fafcfb] rounded-xl border border-dashed border-[#dce3e0]">등록된 수업이 없어요.</p>`}
+              </section>
+
+              <section class="card tape-card tape-mint p-5 pt-6 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-base font-bold flex items-center gap-1.5"><span>📅</span>2주 안의 일정</h3>
+                  <button id="todayAddTaskBtn" class="text-xs font-medium text-[#0f766e] hover:underline">+ 추가</button>
+                </div>
+                ${upcoming.length ? `<div class="space-y-2">${upcoming.slice(0, 6).map(tk => {
+                  const dd = dDayLabel(tk.dueDate);
+                  const c = courseById(tk.courseId);
+                  return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#f7faf9] border border-[#e6ecea]">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <button data-toggle-task="${tk.id}" class="w-4 h-4 rounded border border-[#b5c2be] flex items-center justify-center shrink-0 hover:border-[#0f766e]"></button>
+                      <div class="min-w-0"><div class="text-sm font-medium truncate">${escapeHtml(tk.title)}</div><div class="flex items-center gap-1.5 mt-0.5">${typeBadge(tk.type)}<span class="text-[11px] text-[#60706c]">${formatKoreanMD(tk.dueDate)}${c ? ` · ${escapeHtml(c.name)}` : ''}</span></div></div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${dd.cls}">${dd.text}</span>
+                  </div>`;
+                }).join('')}</div>` : `<p class="text-sm text-[#768783] py-6 text-center bg-[#fafcfb] rounded-xl border border-dashed border-[#dce3e0]">다가오는 일정이 없어요.</p>`}
+              </section>
+
+              <section class="card tape-card tape-butter p-5 pt-6 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-base font-bold flex items-center gap-1.5"><span>✅</span>이번 주 체크포인트</h3>
+                  <button id="todayAddCheckpointBtn" class="text-xs font-medium text-[#0f766e] hover:underline">+ 추가</button>
+                </div>
+                ${checkpoints.length ? `<div class="space-y-2">${checkpoints.map(cp => `
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#f7faf9] border border-[#e6ecea] cursor-pointer">
+                    <input type="checkbox" data-toggle-task="${cp.id}" ${cp.done ? 'checked' : ''} class="rounded border-[#b5c2be] text-[#0f766e]" />
+                    <span class="text-sm flex-1 ${cp.done ? 'line-through text-[#899793]' : ''}">${escapeHtml(cp.title)}</span>
+                    <span class="text-[11px] text-[#60706c]">${formatKoreanMD(cp.dueDate)}</span>
+                  </label>
+                `).join('')}</div>` : `<p class="text-sm text-[#768783] py-6 text-center bg-[#fafcfb] rounded-xl border border-dashed border-[#dce3e0]">남은 체크포인트가 없어요.</p>`}
+              </section>
+
+              <section class="card tape-card tape-lavender p-5 pt-6 flex flex-col justify-between gap-4">
+                <div>
+                  <h3 class="text-base font-bold flex items-center gap-1.5 mb-3"><span>💡</span>복습과 국시</h3>
+                  <div class="p-3.5 rounded-xl bg-[#f7faf9] border border-[#e6ecea] flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-sm">오늘 다시 볼 카드 <strong class="text-[#0f766e]">${dueCount}장</strong></div>
+                      <div class="text-xs text-[#60706c] mt-0.5">전체 등록 카드 ${state.cards.length}장</div>
+                    </div>
+                    <a href="#review" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">복습하기</a>
+                  </div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-[#fafcfb] border border-[#e6ecea] flex items-center justify-between gap-2">
+                  <div>${examDate ? `<div class="text-sm font-semibold">간호사 국가고시 <span class="text-[#0f766e] ml-1">${dDayLabel(examDate).text}</span></div><div class="text-xs text-[#60706c] mt-0.5">목표일: ${examDate}</div>` : `<div class="text-xs text-[#60706c]">국시 날짜는 실습·국시 탭에서 정할 수 있어요.</div>`}</div>
+                  <a href="#nursing" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#d6e0dd] bg-white hover:bg-[#f1f5f3] shrink-0">열기</a>
+                </div>
+              </section>
+            </div>
+
+            <section class="card tape-card tape-butter p-5 pt-6">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-base font-bold flex items-center gap-1.5"><span>📝</span>${formatKoreanMD(selectedDate)} 학습 메모</h3>
+                <button id="saveMemoBtn" class="px-3 py-1 rounded-lg text-xs font-semibold bg-[#e6f4f2] text-[#0f766e] hover:bg-[#d5ece9]">메모 저장</button>
+              </div>
+              <textarea id="todayMemoInput" rows="3" class="w-full rounded-xl border border-[#d6e0dd] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25" placeholder="오늘 배운 핵심 개념, 헷갈린 문제, 실습 소감을 간단히 기록해 보세요.">${escapeHtml(memoVal)}</textarea>
+            </section>
+          </div>
+        `;
+
+        main.querySelector('#prevDayBtn').addEventListener('click', () => { selectedDate = addDaysYMD(selectedDate, -1); render(); });
+        main.querySelector('#nextDayBtn').addEventListener('click', () => { selectedDate = addDaysYMD(selectedDate, 1); render(); });
+        main.querySelector('#goTodayBtn').addEventListener('click', () => { selectedDate = todayYMD(); render(); });
+        main.querySelector('#emptySampleBtn')?.addEventListener('click', loadDemoData);
+        main.querySelector('#emptySyllabusBtn')?.addEventListener('click', openSyllabusModal);
+        main.querySelector('#todayAddClassBtn').addEventListener('click', () => openTimetableModal(null, dow || 1));
+        main.querySelector('#todayAddTaskBtn').addEventListener('click', () => openTaskModal(null, selectedDate, '과제'));
+        main.querySelector('#todayAddCheckpointBtn').addEventListener('click', () => openTaskModal(null, selectedDate, '체크포인트'));
+        main.querySelector('#saveMemoBtn').addEventListener('click', () => { state.memos[selectedDate] = main.querySelector('#todayMemoInput').value; saveState('오늘 메모를 저장했어요'); });
+        main.querySelectorAll('[data-toggle-task]').forEach(el => {
+          el.addEventListener('click', () => {
+            const t = state.tasks.find(x => x.id === el.getAttribute('data-toggle-task'));
+            if (!t) return;
+            t.done = !t.done;
+            saveState(t.done ? '완료로 표시했어요' : '진행 중으로 되돌렸어요');
+            render();
+          });
+        });
+      }
+
+      function renderCalendar(main) {
+        const y = calendarMonth.getFullYear(), m = calendarMonth.getMonth();
+        const startDow = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const cells = [];
+        for (let i = 0; i < startDow; i++) cells.push(null);
+        for (let d = 1; d <= daysInMonth; d++) cells.push(formatYMD(new Date(y, m, d)));
+
+        const dayTasks = state.tasks.filter(t => t.dueDate === selectedDate);
+        const dayClasses = state.timetable.filter(t => t.day === parseYMD(selectedDate).getDay()).sort((a, b) => a.start.localeCompare(b.start));
+
+        main.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-2">
+                <button id="calPrevBtn" class="p-2 rounded-lg border border-[#d6e0dd] bg-white hover:bg-[#f1f5f3]"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                <h2 class="text-lg font-bold min-w-[120px] text-center">${y}년 ${m + 1}월</h2>
+                <button id="calNextBtn" class="p-2 rounded-lg border border-[#d6e0dd] bg-white hover:bg-[#f1f5f3]"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                <button id="calTodayBtn" class="px-3 py-1.5 rounded-lg border border-[#d6e0dd] bg-white text-xs font-medium hover:bg-[#f1f5f3]">이번 달</button>
+              </div>
+              <button id="calAddTaskBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">+ 선택 날짜 일정 추가</button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="card p-4 lg:col-span-2">
+                <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-[#60706c] pb-2">
+                  ${DAY_NAMES.map((d, idx) => `<div class="${idx === 0 ? 'text-rose-600' : idx === 6 ? 'text-sky-600' : ''}">${d}</div>`).join('')}
+                </div>
+                <div class="grid grid-cols-7 gap-1">
+                  ${cells.map(ymd => {
+                    if (!ymd) return `<div class="h-16 sm:h-20"></div>`;
+                    const dt = parseYMD(ymd), isToday = ymd === todayYMD(), isSel = ymd === selectedDate;
+                    const tList = state.tasks.filter(t => t.dueDate === ymd);
+                    const isExam = state.nursing.examDate === ymd;
+                    const hasLog = state.nursing.logs.some(l => l.date === ymd);
+                    return `<button data-cal-day="${ymd}" class="h-16 sm:h-20 p-1.5 rounded-xl border text-left flex flex-col justify-between transition ${isSel ? 'border-[#0f766e] bg-[#e6f4f2]/60 ring-1 ring-[#0f766e]' : 'border-[#edf1ef] bg-white hover:bg-[#f6faf9]'}">
+                      <div class="flex items-center justify-between"><span class="text-xs font-semibold inline-flex w-6 h-6 items-center justify-center rounded-full ${isToday ? 'bg-[#0f766e] text-white' : dt.getDay() === 0 ? 'text-rose-600' : ''}">${dt.getDate()}</span>${hasLog ? `<span class="w-1.5 h-1.5 rounded-full bg-teal-500" title="실습"></span>` : ''}</div>
+                      <div class="space-y-0.5 overflow-hidden">
+                        ${isExam ? `<div class="text-[10px] font-semibold text-rose-700 bg-rose-50 rounded px-1 truncate">국시</div>` : ''}
+                        ${tList.slice(0, 2).map(tk => `<div class="text-[10px] rounded px-1 truncate ${tk.done ? 'bg-slate-100 text-slate-400 line-through' : tk.type === '시험' ? 'bg-rose-50 text-rose-700' : 'bg-[#e6f4f2] text-[#0f766e]'}">${escapeHtml(tk.title)}</div>`).join('')}
+                        ${tList.length > 2 ? `<div class="text-[9px] text-[#60706c] px-1">+${tList.length - 2}</div>` : ''}
+                      </div>
+                    </button>`;
+                  }).join('')}
+                </div>
+              </div>
+              <div class="card p-5 space-y-4">
+                <div class="flex items-center justify-between"><h3 class="text-sm font-bold">${formatKoreanMD(selectedDate)} 상세</h3><a href="#today" class="text-xs text-[#0f766e] hover:underline">다이어리 열기</a></div>
+                <div><div class="text-xs font-semibold text-[#60706c] mb-2">수업 (${dayClasses.length})</div>
+                  ${dayClasses.length ? dayClasses.map(tt => { const c = courseById(tt.courseId); return `<div class="text-xs p-2 rounded-lg bg-[#f7faf9] border border-[#e6ecea] mb-1.5"><strong>${escapeHtml(c?.name || '')}</strong><div class="text-[#60706c]">${tt.start}–${tt.end} · ${escapeHtml(tt.room || c?.room || '')}</div></div>`; }).join('') : `<p class="text-xs text-[#768783]">수업 없음</p>`}
+                </div>
+                <div><div class="text-xs font-semibold text-[#60706c] mb-2">시험·과제 (${dayTasks.length})</div>
+                  ${dayTasks.length ? dayTasks.map(tk => `<div class="p-2.5 rounded-lg bg-[#f7faf9] border border-[#e6ecea] mb-1.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-xs font-medium truncate ${tk.done ? 'line-through text-slate-400' : ''}">${escapeHtml(tk.title)}</div><div class="mt-0.5">${typeBadge(tk.type)}</div></div><button data-edit-task="${tk.id}" class="text-[11px] text-[#0f766e] hover:underline shrink-0">수정</button></div>`).join('') : `<p class="text-xs text-[#768783]">일정 없음</p>`}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        main.querySelector('#calPrevBtn').addEventListener('click', () => { calendarMonth = new Date(y, m - 1, 1); render(); });
+        main.querySelector('#calNextBtn').addEventListener('click', () => { calendarMonth = new Date(y, m + 1, 1); render(); });
+        main.querySelector('#calTodayBtn').addEventListener('click', () => { selectedDate = todayYMD(); const dt = parseYMD(selectedDate); calendarMonth = new Date(dt.getFullYear(), dt.getMonth(), 1); render(); });
+        main.querySelector('#calAddTaskBtn').addEventListener('click', () => openTaskModal(null, selectedDate));
+        main.querySelectorAll('[data-cal-day]').forEach(btn => btn.addEventListener('click', () => { selectedDate = btn.getAttribute('data-cal-day'); render(); }));
+        main.querySelectorAll('[data-edit-task]').forEach(btn => btn.addEventListener('click', () => { const tk = state.tasks.find(t => t.id === btn.getAttribute('data-edit-task')); if (tk) openTaskModal(tk); }));
+      }
+
+      function renderTimetable(main) {
+        const hours = [9,10,11,12,13,14,15,16,17];
+        const days = [1,2,3,4,5];
+        if (state.timetable.some(t => t.day === 6)) days.push(6);
+        main.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div><h2 class="text-lg font-bold">주간 시간표</h2><p class="text-xs text-[#60706c]">빈 칸을 클릭해 추가하거나 수업 블록을 눌러 수정하세요.</p></div>
+              <button id="addTtBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">+ 수업 추가</button>
+            </div>
+            <div class="card overflow-x-auto">
+              <table class="w-full min-w-[560px] border-collapse text-xs">
+                <thead><tr class="bg-[#fafcfb] border-b border-[#e3e8e6]"><th class="w-16 py-2.5 text-[#60706c] border-r border-[#edf1ef]">시간</th>${days.map(d => `<th class="py-2.5 font-semibold border-r last:border-r-0 border-[#edf1ef]">${DAY_NAMES[d]}</th>`).join('')}</tr></thead>
+                <tbody>
+                  ${hours.map(h => {
+                    const hh = String(h).padStart(2, '0');
+                    return `<tr class="border-b last:border-b-0 border-[#edf1ef]"><td class="py-4 px-2 text-center text-[#60706c] border-r border-[#edf1ef] align-top">${hh}:00</td>
+                      ${days.map(d => {
+                        const slots = state.timetable.filter(t => t.day === d && parseInt(t.start.split(':')[0], 10) === h);
+                        return `<td class="p-1.5 border-r last:border-r-0 border-[#edf1ef] align-top min-w-[96px]">
+                          ${slots.map(s => { const c = courseById(s.courseId); return `<button data-edit-tt="${s.id}" class="w-full text-left p-2 rounded-lg text-white mb-1 hover:opacity-90 shadow-sm" style="background:${c?.color || '#0f766e'}"><div class="font-semibold truncate">${escapeHtml(c?.name || '과목')}</div><div class="text-[10px] opacity-90">${s.start}–${s.end}</div><div class="text-[10px] opacity-85 truncate">${escapeHtml(s.room || c?.room || '')}</div></button>`; }).join('')}
+                          ${!slots.length ? `<button data-quick-tt="${d}|${hh}:00" class="w-full h-10 rounded-lg hover:bg-[#f2f7f5]"></button>` : ''}
+                        </td>`;
+                      }).join('')}
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        main.querySelector('#addTtBtn').addEventListener('click', () => openTimetableModal());
+        main.querySelectorAll('[data-edit-tt]').forEach(btn => btn.addEventListener('click', () => { const tt = state.timetable.find(x => x.id === btn.getAttribute('data-edit-tt')); if (tt) openTimetableModal(tt); }));
+        main.querySelectorAll('[data-quick-tt]').forEach(btn => btn.addEventListener('click', () => { const [d, st] = btn.getAttribute('data-quick-tt').split('|'); openTimetableModal(null, Number(d), st); }));
+      }
+
+      function renderCourses(main) {
+        const g = calcGPA();
+        main.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div><h2 class="text-lg font-bold">수강 과목 & 학점 계산기</h2><p class="text-xs text-[#60706c]">총 ${state.courses.length}과목 · ${g.totalCredits}학점</p></div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button id="loadSwwuCoursesBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#e6f4f2] text-[#0f766e] hover:bg-[#d5ece9]">+ 수원여대 교과목 담기</button>
+                <button id="addCourseBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">+ 과목 추가</button>
+              </div>
+            </div>
+
+            <div class="card p-4 bg-gradient-to-r from-[#e6f4f2] to-white border-[#cde5e1] flex items-center justify-between flex-wrap gap-3">
+              <div>
+                <div class="text-xs font-semibold text-[#0f766e]">예상 평점 (4.5 만점 기준)</div>
+                <div class="text-2xl font-bold mt-0.5">${g.gpa ?? '-'} <span class="text-xs font-normal text-[#60706c]">/ 4.50 (${g.gradedCredits}학점 반영)</span></div>
+              </div>
+              <div class="text-xs text-[#475854]">각 과목 카드에서 성적을 선택하면 즉시 계산돼요.</div>
+            </div>
+
+            ${state.courses.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.courses.map(c => {
+              const p = profById(c.profId);
+              const relatedTasks = state.tasks.filter(t => t.courseId === c.id);
+              const doneTasks = relatedTasks.filter(t => t.done).length;
+              return `<article class="card p-5 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-3 h-3 rounded-full shrink-0" style="background:${c.color}"></span>
+                      <div class="min-w-0"><h3 class="text-sm font-bold truncate">${escapeHtml(c.name)}</h3><div class="text-[11px] text-[#60706c]">${c.code ? escapeHtml(c.code) + ' · ' : ''}${c.credits}학점${c.room ? ' · ' + escapeHtml(c.room) : ''}</div></div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <select data-grade-course="${c.id}" class="text-[11px] font-semibold border border-[#d6e0dd] rounded-lg px-1.5 py-1 bg-[#f8faf9]">
+                        ${Object.keys(GRADE_POINTS).map(gr => `<option value="${gr}" ${(c.grade || '') === gr ? 'selected' : ''}>${gr || '성적'}</option>`).join('')}
+                      </select>
+                      <button data-edit-course="${c.id}" class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button data-del-course="${c.id}" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </div>
+                  ${p ? `<div class="mt-2.5 text-xs text-[#475854]">담당: <strong>${escapeHtml(p.name)}</strong> 교수님</div>` : ''}
+                  ${c.rubric?.length ? `<div class="mt-3 flex flex-wrap gap-1.5">${c.rubric.map(r => `<span class="px-2 py-0.5 rounded-md bg-[#f3f6f5] text-[11px] text-[#334642]">${escapeHtml(r.label)} <strong>${r.weight}%</strong></span>`).join('')}</div>` : ''}
+                  ${c.notes ? `<p class="mt-2.5 text-xs text-[#60706c]">${escapeHtml(c.notes)}</p>` : ''}
+                </div>
+                <div class="pt-2.5 border-t border-[#edf1ef] flex items-center justify-between text-xs text-[#60706c]">
+                  <span>연결 일정 ${doneTasks}/${relatedTasks.length} 완료</span>
+                  <span class="font-medium text-[#0f766e]">카드 ${state.cards.filter(k => k.courseId === c.id).length}장</span>
+                </div>
+              </article>`;
+            }).join('')}</div>` : `<div class="card p-10 text-center space-y-3"><p class="text-sm text-[#60706c]">등록된 과목이 없어요.</p><button id="emptyAddCourseBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#0f766e] text-white">첫 과목 추가하기</button></div>`}
+          </div>
+        `;
+        main.querySelector('#addCourseBtn').addEventListener('click', () => openCourseModal());
+        main.querySelector('#loadSwwuCoursesBtn')?.addEventListener('click', () => {
+          const existingNames = new Set(state.courses.map(c => c.name));
+          let added = 0;
+          SWWU_COURSE_PRESETS.forEach((p, idx) => {
+            if (!existingNames.has(p.name)) {
+              state.courses.push({
+                id: uid('course'),
+                name: p.name,
+                code: p.code,
+                credits: p.credits,
+                grade: '',
+                term: p.term,
+                room: p.room,
+                color: COURSE_COLORS[(state.courses.length + idx) % COURSE_COLORS.length],
+                profId: '',
+                rubric: [],
+                notes: p.notes
+              });
+              added += 1;
+            }
+          });
+          saveState(added ? `수원여대 간호학과 교과목 ${added}개를 추가했어요` : '이미 모든 교과목이 담겨 있어요');
+          render();
+        });
+        main.querySelector('#emptyAddCourseBtn')?.addEventListener('click', () => openCourseModal());
+        main.querySelectorAll('[data-grade-course]').forEach(sel => sel.addEventListener('change', () => {
+          const c = courseById(sel.getAttribute('data-grade-course'));
+          if (c) { c.grade = sel.value; saveState(); render(); }
+        }));
+        main.querySelectorAll('[data-edit-course]').forEach(btn => btn.addEventListener('click', () => { const c = courseById(btn.getAttribute('data-edit-course')); if (c) openCourseModal(c); }));
+        main.querySelectorAll('[data-del-course]').forEach(btn => btn.addEventListener('click', () => {
+          const c = courseById(btn.getAttribute('data-del-course'));
+          if (!c) return;
+          openConfirmModal('과목 삭제', `'${c.name}' 과목과 연결된 시간표 수업을 삭제할까요?`, () => {
+            state.courses = state.courses.filter(x => x.id !== c.id);
+            state.timetable = state.timetable.filter(x => x.courseId !== c.id);
+            saveState('과목을 삭제했어요'); render();
+          }, '삭제');
+        }));
+      }
+
+      function renderTasks(main) {
+        const filtered = state.tasks
+          .filter(t => taskFilterStatus === 'all' || (taskFilterStatus === 'done' ? t.done : !t.done))
+          .filter(t => taskFilterType === 'all' || t.type === taskFilterType)
+          .sort((a, b) => (a.done - b.done) || a.dueDate.localeCompare(b.dueDate));
+
+        main.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div><h2 class="text-lg font-bold">시험·과제·취업 일정</h2><p class="text-xs text-[#60706c]">진행 중 ${state.tasks.filter(t => !t.done).length}개 · 완료 ${state.tasks.filter(t => t.done).length}개</p></div>
+              <button id="addTaskMainBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">+ 일정 추가</button>
+            </div>
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">${['all', 'open', 'done'].map(st => `<button data-filter-status="${st}" class="px-3 py-1 rounded-full text-xs font-medium border ${taskFilterStatus === st ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#475854] border-[#d6e0dd]'}">${st === 'all' ? '전체' : st === 'open' ? '진행 중' : '완료'}</button>`).join('')}</div>
+              <div class="flex items-center gap-1.5 flex-wrap">${['all', '시험', '과제', '실습', '체크포인트', '취업'].map(tp => `<button data-filter-type="${tp}" class="px-2.5 py-1 rounded-full text-[11px] font-medium border ${taskFilterType === tp ? 'bg-[#182321] text-white border-[#182321]' : 'bg-white text-[#475854] border-[#d6e0dd]'}">${tp === 'all' ? '모든 유형' : tp}</button>`).join('')}</div>
+            </div>
+            ${filtered.length ? `<div class="card divide-y divide-[#edf1ef]">${filtered.map(tk => {
+              const c = courseById(tk.courseId), dd = dDayLabel(tk.dueDate);
+              return `<div class="p-4 flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0">
+                  <input type="checkbox" data-toggle-task="${tk.id}" ${tk.done ? 'checked' : ''} class="mt-1 rounded border-[#b5c2be] text-[#0f766e]" />
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap"><span class="text-sm font-semibold ${tk.done ? 'line-through text-slate-400' : ''}">${escapeHtml(tk.title)}</span>${typeBadge(tk.type)}</div>
+                    <div class="text-xs text-[#60706c] mt-1">${formatKoreanMD(tk.dueDate)}${tk.dueTime ? ' ' + tk.dueTime : ''}${c ? ` · ${escapeHtml(c.name)}` : ''}</div>
+                    ${tk.rubricNote ? `<div class="text-[11px] text-[#0f766e] mt-1">루브릭: ${escapeHtml(tk.rubricNote)}</div>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">${!tk.done ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${dd.cls}">${dd.text}</span>` : ''}<button data-edit-task="${tk.id}" class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
+              </div>`;
+            }).join('')}</div>` : `<div class="card p-10 text-center text-sm text-[#768783]">조건에 맞는 일정이 없어요.</div>`}
+          </div>
+        `;
+        main.querySelector('#addTaskMainBtn').addEventListener('click', () => openTaskModal());
+        main.querySelectorAll('[data-filter-status]').forEach(btn => btn.addEventListener('click', () => { taskFilterStatus = btn.getAttribute('data-filter-status'); render(); }));
+        main.querySelectorAll('[data-filter-type]').forEach(btn => btn.addEventListener('click', () => { taskFilterType = btn.getAttribute('data-filter-type'); render(); }));
+        main.querySelectorAll('[data-toggle-task]').forEach(el => el.addEventListener('change', () => {
+          const tk = state.tasks.find(x => x.id === el.getAttribute('data-toggle-task'));
+          if (tk) { tk.done = !tk.done; saveState(tk.done ? '완료했어요!' : '진행 중으로 되돌렸어요'); render(); }
+        }));
+        main.querySelectorAll('[data-edit-task]').forEach(btn => btn.addEventListener('click', () => { const tk = state.tasks.find(x => x.id === btn.getAttribute('data-edit-task')); if (tk) openTaskModal(tk); }));
+      }
+
+      function renderProfs(main) {
+        main.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div><h2 class="text-lg font-bold">교수님 연락처</h2><p class="text-xs text-[#60706c]">이메일과 상담시간을 빠르게 확인하고 복사하세요.</p></div>
+              <button id="addProfBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">+ 교수님 추가</button>
+            </div>
+            ${state.profs.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.profs.map(p => {
+              const taught = state.courses.filter(c => c.profId === p.id);
+              return `<article class="card p-5 space-y-3">
+                <div class="flex items-start justify-between gap-2"><div><h3 class="text-sm font-bold">${escapeHtml(p.name)} 교수님</h3><div class="text-xs text-[#60706c]">${escapeHtml(p.dept || '간호학과')}</div></div><button data-edit-prof="${p.id}" class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
+                <div class="space-y-1.5 text-xs text-[#334642]">
+                  ${p.email ? `<div class="flex items-center justify-between gap-2"><span class="truncate">이메일: ${escapeHtml(p.email)}</span><button data-copy="${escapeHtml(p.email)}" class="text-[#0f766e] hover:underline shrink-0">복사</button></div>` : ''}
+                  ${p.phone ? `<div class="flex items-center justify-between gap-2"><span>연락처: ${escapeHtml(p.phone)}</span><button data-copy="${escapeHtml(p.phone)}" class="text-[#0f766e] hover:underline shrink-0">복사</button></div>` : ''}
+                  ${p.office ? `<div>연구실: ${escapeHtml(p.office)}</div>` : ''}
+                  ${p.officeHours ? `<div>상담시간: ${escapeHtml(p.officeHours)}</div>` : ''}
+                  ${taught.length ? `<div class="pt-1 flex flex-wrap gap-1">${taught.map(c => `<span class="px-2 py-0.5 rounded-full text-[11px] bg-[#e6f4f2] text-[#0f766e]">${escapeHtml(c.name)}</span>`).join('')}</div>` : ''}
+                </div>
+              </article>`;
+            }).join('')}</div>` : `<div class="card p-10 text-center space-y-3"><p class="text-sm text-[#60706c]">등록된 교수님 정보가 없어요.</p><button id="emptyAddProfBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#0f766e] text-white">교수님 추가하기</button></div>`}
+          </div>
+        `;
+        main.querySelector('#addProfBtn').addEventListener('click', () => openProfModal());
+        main.querySelector('#emptyAddProfBtn')?.addEventListener('click', () => openProfModal());
+        main.querySelectorAll('[data-edit-prof]').forEach(btn => btn.addEventListener('click', () => { const p = profById(btn.getAttribute('data-edit-prof')); if (p) openProfModal(p); }));
+        main.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', () => copyText(btn.getAttribute('data-copy'))));
+      }
+
+      function rateCard(card, quality) {
+        const today = todayYMD();
+        let interval = card.interval || 0, ease = card.ease || 2.5, reps = card.reps || 0;
+        if (quality === 0) {
+          reps = 0; interval = 0; card.dueDate = today;
+          state.cards = state.cards.filter(c => c.id !== card.id);
+          state.cards.push(card);
+        } else {
+          if (quality === 1) interval = Math.max(1, Math.round((interval || 1) * 1.2));
+          else if (quality === 2) interval = reps === 0 ? 1 : reps === 1 ? 3 : Math.round(interval * ease);
+          else interval = reps === 0 ? 4 : Math.round((interval || 2) * ease * 1.3);
+          ease = Math.max(1.3, ease + (quality === 3 ? 0.15 : quality === 1 ? -0.15 : 0));
+          reps += 1;
+          card.dueDate = addDaysYMD(today, interval);
+          reviewSessionDone += 1;
+        }
+        card.interval = interval; card.ease = ease; card.reps = reps;
+        reviewCardFlipped = false; saveState(); render();
+      }
+
+      function renderReview(main) {
+        const queue = dueCards(reviewCourseFilter);
+        const current = queue[0] || null;
+        const listFiltered = state.cards.filter(c => {
+          const mc = reviewCourseFilter === 'all' || c.courseId === reviewCourseFilter;
+          const mq = !reviewSearch || c.front.toLowerCase().includes(reviewSearch.toLowerCase()) || c.back.toLowerCase().includes(reviewSearch.toLowerCase());
+          return mc && mq;
+        });
+
+        main.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div><h2 class="text-lg font-bold">복습 플래시카드 & 오답노트</h2><p class="text-xs text-[#60706c]">오늘 다시 볼 카드 <strong class="text-[#0f766e]">${queue.length}장</strong> · 이번 세션 완료 ${reviewSessionDone}장</p></div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <select id="reviewCourseSelect" class="rounded-lg border border-[#d6e0dd] bg-white px-2.5 py-1.5 text-xs">
+                  <option value="all" ${reviewCourseFilter === 'all' ? 'selected' : ''}>전체 과목</option>
+                  ${state.courses.map(c => `<option value="${c.id}" ${reviewCourseFilter === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+                <button id="addCorePackBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#e6f4f2] text-[#0f766e] hover:bg-[#d5ece9]">+ 국시 핵심 8장</button>
+                <button id="addCardBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">+ 카드 추가</button>
+              </div>
+            </div>
+
+            ${current ? `
+              <div class="max-w-xl mx-auto space-y-4 pt-2">
+                <div class="flashcard-scene">
+                  <div id="flashcardInner" class="flashcard-inner ${reviewCardFlipped ? 'flipped' : ''}">
+                    <div class="flashcard-face card bg-white border-[#d7e2df]">
+                      <span class="text-[11px] font-semibold text-[#0f766e] bg-[#e6f4f2] px-2.5 py-0.5 rounded-full mb-4">${escapeHtml(courseById(current.courseId)?.name || '일반/국시')}</span>
+                      <div class="text-base sm:text-lg font-semibold text-center leading-relaxed">${escapeHtml(current.front)}</div>
+                      <div class="text-[11px] text-[#768783] mt-6">카드를 클릭해 정답 확인</div>
+                    </div>
+                    <div class="flashcard-face card flashcard-back bg-[#f0f9f8] border-[#b7e2dc]">
+                      <span class="text-[11px] font-semibold text-[#0f766e] mb-3">핵심 정답</span>
+                      <div class="text-sm sm:text-base text-center leading-relaxed font-medium">${escapeHtml(current.back)}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                  <button data-rate="0" class="py-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">다시</button>
+                  <button data-rate="1" class="py-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100">어려움</button>
+                  <button data-rate="2" class="py-2.5 rounded-xl text-xs font-semibold bg-[#e6f4f2] text-[#0f766e] border border-[#b7e2dc] hover:bg-[#d5ece9]">보통</button>
+                  <button data-rate="3" class="py-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">쉬움</button>
+                </div>
+              </div>
+            ` : `<div class="card p-10 text-center space-y-2"><div class="text-base font-bold text-[#0f766e]">오늘 볼 카드를 모두 끝냈어요!</div><p class="text-xs text-[#60706c]">새 카드를 추가하거나 '국시 핵심 8장' 버튼으로 필수 암기 카드를 채워보세요.</p></div>`}
+
+            <div class="card p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h3 class="text-sm font-bold">등록된 카드 목록 (${listFiltered.length}장)</h3>
+                <input id="reviewSearchInput" type="search" value="${escapeHtml(reviewSearch)}" placeholder="키워드 검색..." class="rounded-lg border border-[#d6e0dd] px-3 py-1.5 text-xs w-48" />
+              </div>
+              ${listFiltered.length ? `<div class="divide-y divide-[#edf1ef]">${listFiltered.map(c => `
+                <div class="py-2.5 flex items-center justify-between gap-3">
+                  <div class="min-w-0"><div class="text-xs font-semibold truncate">${escapeHtml(c.front)}</div><div class="text-[11px] text-[#60706c] truncate">${escapeHtml(c.back)} · 다음 복습 ${c.dueDate || '오늘'}</div></div>
+                  <div class="flex items-center gap-1 shrink-0"><button data-edit-card="${c.id}" class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button data-del-card="${c.id}" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>
+                </div>
+              `).join('')}</div>` : `<p class="text-xs text-[#768783]">검색 결과가 없어요.</p>`}
+            </div>
+          </div>
+        `;
+        main.querySelector('#reviewCourseSelect').addEventListener('change', (e) => { reviewCourseFilter = e.target.value; reviewCardFlipped = false; render(); });
+        main.querySelector('#reviewSearchInput').addEventListener('input', (e) => { reviewSearch = e.target.value; render(); main.querySelector('#reviewSearchInput').focus(); });
+        main.querySelector('#addCorePackBtn').addEventListener('click', () => addCoreCardPack(false));
+        main.querySelector('#addCardBtn').addEventListener('click', () => openCardModal());
+        main.querySelector('#flashcardInner')?.addEventListener('click', () => { reviewCardFlipped = !reviewCardFlipped; main.querySelector('#flashcardInner').classList.toggle('flipped', reviewCardFlipped); });
+        main.querySelectorAll('[data-rate]').forEach(btn => btn.addEventListener('click', () => { if (current) rateCard(current, Number(btn.getAttribute('data-rate'))); }));
+        main.querySelectorAll('[data-edit-card]').forEach(btn => btn.addEventListener('click', () => { const c = state.cards.find(x => x.id === btn.getAttribute('data-edit-card')); if (c) openCardModal(c); }));
+        main.querySelectorAll('[data-del-card]').forEach(btn => btn.addEventListener('click', () => { state.cards = state.cards.filter(x => x.id !== btn.getAttribute('data-del-card')); saveState('카드를 삭제했어요'); render(); }));
+      }
+
+      function renderNursing(main) {
+        if (mockChartInstance) { mockChartInstance.destroy(); mockChartInstance = null; }
+
+        const subTabs = [
+          { id: 'nclex', label: '국시·모의고사' },
+          { id: 'skills', label: '핵심술기 20' },
+          { id: 'clinical', label: '임상실습·케이스' },
+          { id: 'roadmap', label: '2~4학년 로드맵·서류' }
+        ];
+
+        main.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                ${subTabs.map(st => `<button data-nsub="${st.id}" class="subtab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#d6e0dd] bg-white text-[#475854] whitespace-nowrap ${nursingSubTab === st.id ? 'active border-[#182321]' : 'hover:bg-[#f1f5f3]'}">${st.label}</button>`).join('')}
+              </div>
+            </div>
+            <div id="nursingSubContent"></div>
+          </div>
+        `;
+
+        main.querySelectorAll('[data-nsub]').forEach(btn => {
+          btn.addEventListener('click', () => { nursingSubTab = btn.getAttribute('data-nsub'); render(); });
+        });
+
+        const container = main.querySelector('#nursingSubContent');
+        if (nursingSubTab === 'nclex') renderNursingNclex(container);
+        else if (nursingSubTab === 'skills') renderNursingSkills(container);
+        else if (nursingSubTab === 'clinical') renderNursingClinical(container);
+        else renderNursingRoadmap(container);
+      }
+
+      function renderNursingNclex(el) {
+        const examDate = state.nursing.examDate;
+        const mocks = state.nursing.mockExams;
+
+        el.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <section class="card p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-[#0f766e]"></i>간호사 국가고시 D-Day</h2>
+                ${examDate ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${dDayLabel(examDate).cls}">${dDayLabel(examDate).text}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="nclexDateInput" type="date" value="${examDate}" class="flex-1 rounded-xl border border-[#d6e0dd] px-3 py-2 text-sm" />
+                <button id="saveNclexDateBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">저장</button>
+              </div>
+              <div class="text-[11px] bg-[#f7faf9] border border-[#e6ecea] rounded-xl p-3 text-[#475854]">
+                총 <strong>295문항</strong> (295점 만점) · 합격 기준: 총점 <strong>177점(60%) 이상</strong> + <strong>매 과목 40% 이상</strong>
+              </div>
+              <div class="space-y-2.5">
+                ${state.nursing.subjects.map((sub, i) => {
+                  const sp = Math.min(100, Math.round((sub.done / Math.max(1, sub.total)) * 100));
+                  return `<div class="space-y-1">
+                    <div class="flex items-center justify-between text-xs">
+                      <span><strong>${escapeHtml(sub.name)}</strong> <span class="text-[10px] text-[#60706c]">(${sub.period}교시 · ${sub.maxQ}문항 / 과락&lt;${sub.minQ})</span></span>
+                      <div class="flex items-center gap-1.5"><button data-sub-dec="${i}" class="w-5 h-5 rounded bg-[#edf2f0] font-bold">-</button><span class="min-w-[36px] text-center text-[#60706c]">${sub.done}/${sub.total}</span><button data-sub-inc="${i}" class="w-5 h-5 rounded bg-[#e6f4f2] text-[#0f766e] font-bold">+</button></div>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-[#edf2f0] overflow-hidden"><div class="h-full rounded-full bg-[#0f766e] transition-all" style="width:${sp}%"></div></div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </section>
+
+            <section class="card p-5 space-y-4 flex flex-col">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold flex items-center gap-2"><i data-lucide="trending-up" class="w-4 h-4 text-[#0f766e]"></i>모의고사 점수 추이</h2>
+                <button id="addMockBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">+ 점수 기록</button>
+              </div>
+              <div class="relative h-56 w-full"><canvas id="mockExamChart"></canvas></div>
+              <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                ${mocks.length ? mocks.slice().reverse().map(mk => {
+                  const res = evaluateMockExam(mk);
+                  return `<div class="p-3 rounded-xl bg-[#fafcfb] border border-[#e6ecea] flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold flex items-center gap-1.5">${escapeHtml(mk.label)} <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${res.pass ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${res.pass ? '합격권' : '보완 필요'}</span></div>
+                      <div class="text-[11px] text-[#60706c] mt-0.5">${mk.date} · ${res.total}/295점 (${res.pct}%)${res.failedSubjects.length ? ` · 과락주의: ${res.failedSubjects.join(', ')}` : ''}</div>
+                    </div>
+                    <button data-del-mock="${mk.id}" class="text-rose-500 hover:text-rose-700 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>`;
+                }).join('') : `<p class="text-xs text-[#768783] text-center py-6">모의고사 점수를 기록하면 합격선(177점) 대비 추이 그래프가 표시돼요.</p>`}
+              </div>
+            </section>
+          </div>
+        `;
+
+        el.querySelector('#saveNclexDateBtn').addEventListener('click', () => { state.nursing.examDate = el.querySelector('#nclexDateInput').value; saveState('국시 날짜를 저장했어요'); render(); });
+        el.querySelector('#addMockBtn').addEventListener('click', openMockExamModal);
+        el.querySelectorAll('[data-sub-inc]').forEach(btn => btn.addEventListener('click', () => { const s = state.nursing.subjects[Number(btn.getAttribute('data-sub-inc'))]; if (s && s.done < s.total) { s.done += 1; saveState(); render(); } }));
+        el.querySelectorAll('[data-sub-dec]').forEach(btn => btn.addEventListener('click', () => { const s = state.nursing.subjects[Number(btn.getAttribute('data-sub-dec'))]; if (s && s.done > 0) { s.done -= 1; saveState(); render(); } }));
+        el.querySelectorAll('[data-del-mock]').forEach(btn => btn.addEventListener('click', () => { state.nursing.mockExams = state.nursing.mockExams.filter(x => x.id !== btn.getAttribute('data-del-mock')); saveState('모의고사 기록을 삭제했어요'); render(); }));
+
+        const canvas = el.querySelector('#mockExamChart');
+        if (canvas && window.Chart) {
+          const labels = mocks.length ? mocks.map(m => m.label) : ['기준'];
+          const dataPts = mocks.length ? mocks.map(m => evaluateMockExam(m).total) : [0];
+          const cutLine = labels.map(() => 177);
+          mockChartInstance = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                { label: '총점', data: dataPts, borderColor: '#0f766e', backgroundColor: 'rgba(15,118,110,0.12)', tension: 0.3, fill: true, pointRadius: 4 },
+                { label: '합격선 (177점)', data: cutLine, borderColor: '#e11d48', borderDash: [5, 5], pointRadius: 0, fill: false }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { y: { min: 0, max: 295 } },
+              plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+            }
+          });
+        }
+      }
+
+      function renderNursingSkills(el) {
+        const filtered = state.nursing.skills.filter(s => skillLevelFilter === 'all' || s.level === skillLevelFilter);
+        const passCnt = state.nursing.skills.filter(s => s.status === 'pass').length;
+        const statusCycle = { todo: 'practice', practice: 'pass', pass: 'todo' };
+        const statusLabel = { todo: '미연습', practice: '연습 중', pass: '통과' };
+        const statusCls = { todo: 'bg-slate-100 text-slate-600', practice: 'bg-amber-50 text-amber-700 border border-amber-200', pass: 'bg-emerald-50 text-emerald-700 border border-emerald-200' };
+
+        el.innerHTML = `
+          <div class="card p-5 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h2 class="text-base font-bold">핵심기본간호술 20항목</h2>
+                <p class="text-xs text-[#60706c]">수원여자대학교 간호학과 제3판 평가항목 기준 · 통과 <strong>${passCnt}/20</strong>개 (상태 배지를 눌러 전환)</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${['all', '상', '중', '하'].map(lv => `<button data-sk-lv="${lv}" class="px-2.5 py-1 rounded-full text-xs font-medium border ${skillLevelFilter === lv ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#475854] border-[#d6e0dd]'}">${lv === 'all' ? '전체' : `난이도 ${lv}`}</button>`).join('')}
+              </div>
+            </div>
+            <div class="h-2 rounded-full bg-[#edf2f0] overflow-hidden"><div class="h-full rounded-full bg-[#0f766e] transition-all" style="width:${Math.round((passCnt / 20) * 100)}%"></div></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${filtered.map(sk => `
+                <div class="p-3 rounded-xl bg-[#fafcfb] border border-[#e6ecea] flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold flex items-center gap-1.5">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${sk.level === '상' ? 'bg-rose-50 text-rose-700' : sk.level === '중' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'}">${sk.level}</span>
+                      <span class="truncate">${escapeHtml(sk.name)}</span>
+                    </div>
+                    ${sk.memo ? `<div class="text-[10px] text-[#60706c] mt-0.5 pl-6">${escapeHtml(sk.memo)}</div>` : ''}
+                  </div>
+                  <button data-sk-toggle="${sk.id}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 transition ${statusCls[sk.status]}">${statusLabel[sk.status]}</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        el.querySelectorAll('[data-sk-lv]').forEach(btn => btn.addEventListener('click', () => { skillLevelFilter = btn.getAttribute('data-sk-lv'); render(); }));
+        el.querySelectorAll('[data-sk-toggle]').forEach(btn => btn.addEventListener('click', () => {
+          const sk = state.nursing.skills.find(s => s.id === btn.getAttribute('data-sk-toggle'));
+          if (sk) { sk.status = statusCycle[sk.status] || 'todo'; saveState(); render(); }
+        }));
+      }
+
+      function renderNursingClinical(el) {
+        const totalHours = state.nursing.logs.reduce((s, l) => s + (Number(l.hours) || 0), 0);
+        const pct = Math.min(100, Math.round((totalHours / Math.max(1, state.nursing.targetHours)) * 100));
+
+        el.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <section class="card p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold flex items-center gap-2"><i data-lucide="hospital" class="w-4 h-4 text-[#0f766e]"></i>임상실습 로그</h2>
+                <button id="addLogBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">+ 기록 추가</button>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#f7faf9] border border-[#e6ecea] space-y-2">
+                <div class="flex items-center justify-between text-xs"><span class="font-semibold">누적 실습 시간</span><span><strong class="text-[#0f766e]">${totalHours}h</strong> / ${state.nursing.targetHours}h (${pct}%)</span></div>
+                <div class="h-2 rounded-full bg-[#dce5e2] overflow-hidden"><div class="h-full rounded-full bg-[#0f766e]" style="width:${pct}%"></div></div>
+              </div>
+              <div class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+                ${state.nursing.logs.length ? state.nursing.logs.map(l => `
+                  <div class="p-3 rounded-xl bg-[#fafcfb] border border-[#e6ecea] space-y-1">
+                    <div class="flex items-center justify-between gap-2"><div class="text-xs font-bold">${escapeHtml(l.hospital)} · ${escapeHtml(l.ward)}</div><div class="flex items-center gap-1.5"><span class="text-[11px] font-semibold text-[#0f766e]">${l.hours}h</span><button data-edit-log="${l.id}" class="text-[#60706c]"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button data-del-log="${l.id}" class="text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div>
+                    <div class="text-[11px] text-[#60706c]">${l.date}</div>
+                    ${l.skills ? `<div class="text-[11px] text-[#334642]">술기: ${escapeHtml(l.skills)}</div>` : ''}
+                    ${l.memo ? `<div class="text-[11px] text-[#60706c]">${escapeHtml(l.memo)}</div>` : ''}
+                  </div>
+                `).join('') : `<p class="text-xs text-[#768783] py-6 text-center">아직 실습 기록이 없어요.</p>`}
+              </div>
+            </section>
+
+            <section class="card p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold flex items-center gap-2"><i data-lucide="clipboard-plus" class="w-4 h-4 text-[#0f766e]"></i>케이스스터디 (간호과정)</h2>
+                <button id="addCaseBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">+ 작성</button>
+              </div>
+              <div class="space-y-2.5 max-h-[410px] overflow-y-auto pr-1">
+                ${state.nursing.cases.length ? state.nursing.cases.map(cs => `
+                  <div class="p-3.5 rounded-xl bg-[#fafcfb] border border-[#e6ecea] space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="text-xs font-bold text-[#0f766e]">${escapeHtml(cs.diagnosis)}</div>
+                        <div class="text-[11px] text-[#60706c]">${cs.date}${cs.hospital ? ' · ' + escapeHtml(cs.hospital) : ''}</div>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0"><button data-edit-case="${cs.id}" class="text-[#60706c]"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button data-del-case="${cs.id}" class="text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>
+                    </div>
+                    ${cs.so ? `<div class="text-[11px] text-[#334642] whitespace-pre-line">${escapeHtml(cs.so)}</div>` : ''}
+                    ${cs.goal ? `<div class="text-[11px]"><strong class="text-[#182321]">목표:</strong> ${escapeHtml(cs.goal)}</div>` : ''}
+                    ${cs.plan ? `<div class="text-[11px]"><strong class="text-[#182321]">중재:</strong> ${escapeHtml(cs.plan)}</div>` : ''}
+                    ${cs.eval ? `<div class="text-[11px]"><strong class="text-[#182321]">평가:</strong> ${escapeHtml(cs.eval)}</div>` : ''}
+                  </div>
+                `).join('') : `<p class="text-xs text-[#768783] py-6 text-center">S/O 자료부터 평가까지 간호과정 노트를 남겨보세요.</p>`}
+              </div>
+            </section>
+          </div>
+        `;
+        el.querySelector('#addLogBtn').addEventListener('click', () => openLogModal());
+        el.querySelector('#addCaseBtn').addEventListener('click', () => openCaseModal());
+        el.querySelectorAll('[data-edit-log]').forEach(btn => btn.addEventListener('click', () => { const l = state.nursing.logs.find(x => x.id === btn.getAttribute('data-edit-log')); if (l) openLogModal(l); }));
+        el.querySelectorAll('[data-del-log]').forEach(btn => btn.addEventListener('click', () => { state.nursing.logs = state.nursing.logs.filter(x => x.id !== btn.getAttribute('data-del-log')); saveState('실습 기록을 삭제했어요'); render(); }));
+        el.querySelectorAll('[data-edit-case]').forEach(btn => btn.addEventListener('click', () => { const c = state.nursing.cases.find(x => x.id === btn.getAttribute('data-edit-case')); if (c) openCaseModal(c); }));
+        el.querySelectorAll('[data-del-case]').forEach(btn => btn.addEventListener('click', () => { state.nursing.cases = state.nursing.cases.filter(x => x.id !== btn.getAttribute('data-del-case')); saveState('케이스스터디를 삭제했어요'); render(); }));
+      }
+
+      function renderNursingRoadmap(el) {
+        const years = ['2학년', '3학년', '4학년'];
+        const doneRm = state.nursing.roadmap.filter(r => r.done).length;
+        const doneDocs = state.nursing.docs.filter(d => d.done).length;
+
+        el.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <section class="card p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold">2·3·4학년 & 국시 로드맵</h2>
+                <span class="text-xs font-semibold text-[#0f766e]">${doneRm}/${state.nursing.roadmap.length} 완료</span>
+              </div>
+              <div class="space-y-4">
+                ${years.map(yr => `
+                  <div class="space-y-1.5">
+                    <div class="text-xs font-bold text-[#334642]">${yr}</div>
+                    ${state.nursing.roadmap.filter(r => r.year === yr).map(r => `
+                      <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#fafcfb] border border-[#e6ecea] cursor-pointer">
+                        <input type="checkbox" data-rm-toggle="${r.id}" ${r.done ? 'checked' : ''} class="rounded border-[#b5c2be] text-[#0f766e]" />
+                        <span class="text-xs flex-1 ${r.done ? 'line-through text-slate-400' : ''}">${escapeHtml(r.title)}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="card p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold">실습 필수 서류·예방접종</h2>
+                <span class="text-xs font-semibold text-[#0f766e]">${doneDocs}/${state.nursing.docs.length} 완료</span>
+              </div>
+              <div class="space-y-2">
+                ${state.nursing.docs.map(d => `
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#fafcfb] border border-[#e6ecea] cursor-pointer">
+                    <input type="checkbox" data-doc-toggle="${d.id}" ${d.done ? 'checked' : ''} class="rounded border-[#b5c2be] text-[#0f766e]" />
+                    <span class="text-xs flex-1 ${d.done ? 'line-through text-slate-400' : ''}">${escapeHtml(d.name)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        `;
+        el.querySelectorAll('[data-rm-toggle]').forEach(cb => cb.addEventListener('change', () => {
+          const r = state.nursing.roadmap.find(x => x.id === cb.getAttribute('data-rm-toggle'));
+          if (r) { r.done = !r.done; saveState(); render(); }
+        }));
+        el.querySelectorAll('[data-doc-toggle]').forEach(cb => cb.addEventListener('change', () => {
+          const d = state.nursing.docs.find(x => x.id === cb.getAttribute('data-doc-toggle'));
+          if (d) { d.done = !d.done; saveState(); render(); }
+        }));
+      }
+
+      function buildMarkdownExport() {
+        const dt = todayYMD(), dow = parseYMD(dt).getDay();
+        const todayClasses = state.timetable.filter(t => t.day === dow);
+        const upcoming = state.tasks.filter(t => !t.done && daysBetween(dt, t.dueDate) >= 0 && daysBetween(dt, t.dueDate) <= 14);
+        const cps = state.tasks.filter(t => t.type === '체크포인트' && !t.done);
+        return [
+          '# 간호 학습 다이어리', '', '저장됨 · 나만 보기', '',
+          '[오늘](#today) [달력](#calendar) [시간표](#timetable) [과목](#courses) [과제](#tasks) [교수님](#profs) [복습](#review) [실습·국시](#nursing) [백업](#more)', '',
+          `## ${formatKoreanMD(dt)}의 다이어리`, '',
+          '### 오늘 수업', '', ...(todayClasses.length ? todayClasses.map(tt => `- ${courseById(tt.courseId)?.name || '과목'} (${tt.start}–${tt.end})`) : ['등록된 수업이 없어요.']), '',
+          '### 2주 안의 일정', '', ...(upcoming.length ? upcoming.map(tk => `- [${tk.type}] ${tk.title} (${formatKoreanMD(tk.dueDate)})`) : ['다가오는 일정이 없어요.']), '',
+          '### 이번 주 체크포인트', '', ...(cps.length ? cps.map(cp => `- [ ] ${cp.title} (${formatKoreanMD(cp.dueDate)})`) : ['남은 체크포인트가 없어요.']), '',
+          '### 복습과 국시', '', `오늘 다시 볼 카드 **${dueCards().length}장**`, '',
+          state.nursing.examDate ? `간호사 국가고시 목표일: ${state.nursing.examDate} (${dDayLabel(state.nursing.examDate).text})` : '국시 날짜는 실습·국시 탭에서 정할 수 있어요.'
+        ].join('\n');
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function renderMore(main) {
+        main.innerHTML = `
+          <div class="space-y-4 fade-in max-w-2xl">
+            <div><h2 class="text-lg font-bold">백업 및 데이터 관리</h2><p class="text-xs text-[#60706c]">2·3·4학년 동안 쌓인 모든 기록이 이 브라우저에 저장되며 언제든 백업할 수 있어요.</p></div>
+            <div class="card p-5 space-y-4">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                <div class="p-3 rounded-xl bg-[#f7faf9]"><div class="text-lg font-bold text-[#0f766e]">${state.courses.length}</div><div class="text-[11px] text-[#60706c]">과목</div></div>
+                <div class="p-3 rounded-xl bg-[#f7faf9]"><div class="text-lg font-bold text-[#0f766e]">${state.tasks.length}</div><div class="text-[11px] text-[#60706c]">일정·과제</div></div>
+                <div class="p-3 rounded-xl bg-[#f7faf9]"><div class="text-lg font-bold text-[#0f766e]">${state.cards.length}</div><div class="text-[11px] text-[#60706c]">복습 카드</div></div>
+                <div class="p-3 rounded-xl bg-[#f7faf9]"><div class="text-lg font-bold text-[#0f766e]">${state.nursing.cases.length}</div><div class="text-[11px] text-[#60706c]">케이스스터디</div></div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="exportJsonBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">JSON 백업 다운로드</button>
+                <label class="px-4 py-2 rounded-xl text-xs font-semibold border border-[#d6e0dd] bg-white hover:bg-[#f2f6f5] cursor-pointer">JSON 백업 복원<input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" /></label>
+                <button id="exportMdBtn" class="px-4 py-2 rounded-xl text-xs font-semibold border border-[#d6e0dd] bg-white hover:bg-[#f2f6f5]">Markdown(.md) 내보내기</button>
+                <button id="moreSampleBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#e6f4f2] text-[#0f766e] hover:bg-[#d5ece9]">예시 데이터 추가</button>
+              </div>
+            </div>
+            <div class="card p-5 border-rose-200 flex items-center justify-between gap-3 flex-wrap">
+              <div><div class="text-sm font-bold text-rose-700">전체 데이터 초기화</div><div class="text-xs text-[#60706c]">모든 기록이 삭제되고 초기 상태로 돌아갑니다.</div></div>
+              <button id="resetAllBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">초기화</button>
+            </div>
+          </div>
+        `;
+        main.querySelector('#exportJsonBtn').addEventListener('click', () => { downloadFile(`nursing-diary-backup-${todayYMD()}.json`, JSON.stringify(state, null, 2), 'application/json'); showToast('JSON 백업을 내려받았어요'); });
+        main.querySelector('#exportMdBtn').addEventListener('click', () => { downloadFile(`간호 학습 다이어리-${todayYMD()}.md`, buildMarkdownExport(), 'text/markdown;charset=utf-8'); showToast('Markdown 파일을 내려받았어요'); });
+        main.querySelector('#importJsonInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0]; if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              state = { ...createEmptyState(), ...parsed };
+              saveState('백업 데이터를 복원했어요'); render();
+            } catch { showToast('올바른 JSON 백업 파일이 아니에요'); }
+          };
+          reader.readAsText(file);
+        });
+        main.querySelector('#moreSampleBtn').addEventListener('click', loadDemoData);
+        main.querySelector('#resetAllBtn').addEventListener('click', () => {
+          openConfirmModal('전체 초기화', '정말 모든 데이터를 삭제하고 빈 다이어리로 돌아갈까요?', () => {
+            state = createEmptyState(); reviewSessionDone = 0; saveState('모든 데이터를 초기화했어요'); render();
+          }, '전체 삭제');
+        });
+      }
+
+      function render() {
+        document.getElementById('termSelect').value = state.currentTerm;
+        document.querySelectorAll('#mainNav [data-tab]').forEach(a => {
+          a.classList.toggle('active', a.getAttribute('data-tab') === activeTab);
+        });
+        const main = document.getElementById('appMain');
+        switch (activeTab) {
+          case 'today': renderToday(main); break;
+          case 'calendar': renderCalendar(main); break;
+          case 'timetable': renderTimetable(main); break;
+          case 'courses': renderCourses(main); break;
+          case 'tasks': renderTasks(main); break;
+          case 'profs': renderProfs(main); break;
+          case 'review': renderReview(main); break;
+          case 'nursing': renderNursing(main); break;
+          case 'more': renderMore(main); break;
+          default: renderToday(main);
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      const VALID_TABS = ['today', 'calendar', 'timetable', 'courses', 'tasks', 'profs', 'review', 'nursing', 'more'];
+      function switchTab(tab) {
+        if (!VALID_TABS.includes(tab)) return;
+        activeTab = tab;
+        reviewCardFlipped = false;
+        try { window.history.replaceState(null, '', '#' + tab); } catch {}
+        render();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch {}
+      }
+
+      document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[href^="#"]');
+        if (!link) return;
+        const tab = (link.getAttribute('href') || '').replace(/^#/, '').trim();
+        if (VALID_TABS.includes(tab)) {
+          e.preventDefault();
+          switchTab(tab);
+        }
+      });
+
+      window.addEventListener('hashchange', () => {
+        const next = getHashTab();
+        if (next !== activeTab) {
+          activeTab = next;
+          reviewCardFlipped = false;
+          render();
+        }
+      });
+      document.getElementById('brandBtn').addEventListener('click', () => switchTab('today'));
+      document.getElementById('termSelect').addEventListener('change', (e) => { state.currentTerm = e.target.value; saveState(); });
+      document.getElementById('openSyllabusBtn').addEventListener('click', openSyllabusModal);
+      document.getElementById('headerSampleBtn').addEventListener('click', loadDemoData);
+
+      render();
+
+      // PWA Service Worker registration (activates when hosted on GitHub Pages / HTTPS)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

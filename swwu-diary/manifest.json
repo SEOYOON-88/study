@@ -1,0 +1,19 @@
+{
+  "name": "간호 학습 다이어리 · 수원여자대학교 간호학과",
+  "short_name": "간호다이어리",
+  "description": "수원여자대학교 간호학과 2·3·4학년 교과목·핵심술기 20항목·임상실습·국시 대비 다꾸 학습 다이어리",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fdf8f2",
+  "theme_color": "#e87a90",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
