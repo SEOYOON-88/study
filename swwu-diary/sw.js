@@ -1,5 +1,5 @@
-const CACHE_NAME = 'swwu-nursing-diary-v5';
-const ASSETS = ['./', './index.html', './cloud.js', './manifest.json', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'swwu-nursing-diary-v2';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
