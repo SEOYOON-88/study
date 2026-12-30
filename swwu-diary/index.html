@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#fdf8f2" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="간호다이어리" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -248,6 +247,40 @@
     input[type="checkbox"] {
       accent-color: #e87a90;
     }
+
+    /* Mobile Android-style bottom navigation bar */
+    #bottomNav {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+      background: rgba(255, 250, 244, 0.96);
+      border-top: 2px dashed #ead8ca;
+      backdrop-filter: blur(10px);
+    }
+    .bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      color: #8c766b;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .bnav-btn.active {
+      background: #ffeff3;
+      color: #d65c78;
+      transform: translateY(-2px);
+    }
+    /* Hide top nav on narrow phones where bottom bar takes over */
+    @media (max-width: 767px) {
+      #mainNav { display: none !important; }
+      #appMain { padding-bottom: 6.5rem !important; }
+    }
+    @media (min-width: 768px) {
+      #bottomNav { display: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -309,6 +342,15 @@
 
   <!-- Main Content -->
   <main id="appMain" class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-16"></main>
+
+  <!-- Mobile Bottom Navigation Bar (Android App Style) -->
+  <nav id="bottomNav" class="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 gap-1 px-2 pt-2 md:hidden" aria-label="모바일 하단 메뉴">
+    <button type="button" data-btab="today" class="bnav-btn"><span class="text-lg leading-none">🌸</span><span>오늘</span></button>
+    <button type="button" data-btab="timetable" class="bnav-btn"><span class="text-lg leading-none">⏰</span><span>시간표</span></button>
+    <button type="button" data-btab="tasks" class="bnav-btn"><span class="text-lg leading-none">📌</span><span>과제</span></button>
+    <button type="button" data-btab="review" class="bnav-btn"><span class="text-lg leading-none">✨</span><span>복습</span></button>
+    <button type="button" id="openMoreSheetBtn" class="bnav-btn"><span class="text-lg leading-none">🎀</span><span>전체</span></button>
+  </nav>
 
   <!-- Modal Root -->
   <div id="modalRoot" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
@@ -978,57 +1020,280 @@
 
       // ---------- Modals ----------
 
+      const API_KEY_STORAGE = 'swwu_diary_gemini_key';
+
+      function getSavedApiKey() {
+        try { return localStorage.getItem(API_KEY_STORAGE) || ''; } catch { return ''; }
+      }
+      function setSavedApiKey(val) {
+        try {
+          if (val) localStorage.setItem(API_KEY_STORAGE, val);
+          else localStorage.removeItem(API_KEY_STORAGE);
+        } catch {}
+      }
+
+      async function parseSyllabusWithGemini({ apiKey, text, fileObj }) {
+        const prompt = `당신은 수원여자대학교 간호학과 학생의 강의계획서를 정리하는 도우미입니다.
+제공된 강의계획서(텍스트 또는 PDF/이미지)에서 모든 과목 정보를 추출하여 반드시 아래 JSON 스키마로만 응답하세요. 설명이나 마크다운 코드블록 없이 순수 JSON 객체만 반환하세요.
+오늘 날짜는 ${todayYMD()}입니다. 요일은 0=일, 1=월, 2=화, 3=수, 4=목, 5=금, 6=토 입니다.
+{
+  "courses": [
+    {
+      "name": "과목명",
+      "code": "과목코드(없으면 빈 문자열)",
+      "credits": 2,
+      "room": "강의실(없으면 빈 문자열)",
+      "rubric": [{"label": "중간고사", "weight": 30}],
+      "notes": "핵심 교재나 유의사항 한 줄",
+      "prof": {
+        "name": "교수님 성함(없으면 빈 문자열)",
+        "email": "이메일(없으면 빈 문자열)",
+        "phone": "연락처(없으면 빈 문자열)",
+        "office": "연구실(없으면 빈 문자열)",
+        "officeHours": "상담시간(없으면 빈 문자열)"
+      },
+      "timetable": [
+        {"day": 1, "start": "09:00", "end": "10:30", "room": "강의실"}
+      ],
+      "tasks": [
+        {"title": "과제 또는 시험명", "type": "시험|과제|실습|체크포인트", "dueDate": "YYYY-MM-DD", "rubricNote": "평가 기준 요약"}
+      ]
+    }
+  ]
+}`;
+
+        const parts = [{ text: prompt }];
+        if (text && text.trim()) parts.push({ text: "\n\n[강의계획서 텍스트]\n" + text.trim() });
+        if (fileObj) {
+          parts.push({
+            inlineData: {
+              mimeType: fileObj.mimeType,
+              data: fileObj.base64
+            }
+          });
+        }
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+
+        if (!resp.ok) {
+          const errText = await resp.text().catch(() => '');
+          throw new Error(`API 오류 (${resp.status})${errText ? ': 키나 파일 크기를 확인해 주세요' : ''}`);
+        }
+
+        const data = await resp.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+        const json = JSON.parse(cleaned);
+
+        const result = { courses: [], profs: [], timetable: [], tasks: [] };
+        (json.courses || []).forEach((c, idx) => {
+          const cid = uid('course');
+          let pid = '';
+          if (c.prof && c.prof.name) {
+            pid = uid('prof');
+            result.profs.push({
+              id: pid,
+              name: String(c.prof.name).trim(),
+              dept: '간호학과',
+              email: String(c.prof.email || '').trim(),
+              phone: String(c.prof.phone || '').trim(),
+              office: String(c.prof.office || '').trim(),
+              officeHours: String(c.prof.officeHours || '').trim(),
+              notes: `${c.name || ''} 담당`.trim()
+            });
+          }
+          const rubric = Array.isArray(c.rubric) ? c.rubric.map(r => ({ label: String(r.label || '').trim(), weight: Number(r.weight) || 0 })).filter(r => r.label) : [];
+          result.courses.push({
+            id: cid,
+            name: String(c.name || `과목 ${idx + 1}`).trim(),
+            code: String(c.code || '').trim(),
+            credits: Number(c.credits) || 2,
+            grade: '',
+            term: state.currentTerm,
+            room: String(c.room || '').trim(),
+            color: COURSE_COLORS[(state.courses.length + result.courses.length) % COURSE_COLORS.length],
+            profId: pid,
+            rubric,
+            notes: String(c.notes || '').trim()
+          });
+          (c.timetable || []).forEach(tt => {
+            if (tt && tt.start && tt.end && Number.isInteger(Number(tt.day))) {
+              result.timetable.push({
+                id: uid('tt'),
+                courseId: cid,
+                day: Number(tt.day),
+                start: String(tt.start).padStart(5, '0'),
+                end: String(tt.end).padStart(5, '0'),
+                room: String(tt.room || c.room || '').trim()
+              });
+            }
+          });
+          (c.tasks || []).forEach(tk => {
+            if (tk && tk.title && /^\d{4}-\d{2}-\d{2}$/.test(String(tk.dueDate || ''))) {
+              const type = ['시험', '과제', '실습', '체크포인트', '취업'].includes(tk.type) ? tk.type : '과제';
+              result.tasks.push({
+                id: uid('task'),
+                title: String(tk.title).trim(),
+                type,
+                courseId: cid,
+                dueDate: String(tk.dueDate),
+                dueTime: '',
+                done: false,
+                rubricNote: String(tk.rubricNote || (rubric.length ? rubric.map(r => `${r.label} ${r.weight}%`).join(' · ') : '')).trim(),
+                notes: ''
+              });
+            }
+          });
+        });
+        return result;
+      }
+
       function openSyllabusModal() {
         if (window.DiaryCloud?.syllabus()) return;
+        let attachedFile = null;
+        const savedKey = getSavedApiKey();
+
         openModal(`
           <div class="flex items-center justify-between px-5 py-4 border-b border-[#e3e8e6]">
             <div>
-              <h2 class="text-base font-bold">강의계획서 올리기</h2>
-              <p class="text-xs text-[#60706c] mt-0.5">시간표·일정·루브릭·교수님 연락처를 한 번에 정리해요.</p>
+              <h2 class="text-base font-bold">강의계획서 올리기 📎</h2>
+              <p class="text-xs text-[#60706c] mt-0.5">PDF·사진·텍스트를 올리면 시간표·루브릭·교수님 연락처가 한 번에 정리돼요.</p>
             </div>
             <button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3] text-[#60706c]"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
           <div class="p-5 overflow-y-auto space-y-4">
             <div class="rounded-xl bg-[#e6f4f2] p-3 text-xs space-y-2">
-              <p>PDF·한글 강의계획서는 <strong>① 요청문 복사 → ② Claude 대화창에 파일 첨부하고 붙여넣기 → ③ 나온 글을 아래에 붙여넣기</strong> 순서로 정리해요.</p>
+              <p>Gemini 키 없이 정리하려면 <strong>① 요청문 복사 → ② Claude 대화창에 파일 첨부하고 붙여넣기 → ③ 나온 글을 아래에 붙여넣기</strong> 순서로 정리해요.</p>
               <button id="copyPromptBtn" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-[#0f766e] text-white">변환 요청문 복사</button>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#d6e0dd] bg-[#f8faf9] hover:bg-[#edf2f0] cursor-pointer">
+              <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#d6e0dd] bg-[#fff9f3] hover:bg-[#ffeff3] cursor-pointer">
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                <span>.txt / .md 파일 선택</span>
-                <input id="syllabusFileInput" type="file" accept=".txt,.md,.text" class="hidden" />
+                <span>PDF·사진·TXT 선택</span>
+                <input id="syllabusFileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.text" class="hidden" />
               </label>
-              <button id="fillSampleSyllabusBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#0f766e] bg-[#e6f4f2] hover:bg-[#d5ece9]">
+              <button id="fillSampleSyllabusBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0f766e] bg-[#e6f4f2] hover:bg-[#d5ece9]">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                예시 강의계획서 채우기
+                수원여대 예시 채우기
               </button>
             </div>
-            <textarea id="syllabusTextInput" rows="10" class="w-full rounded-xl border border-[#d6e0dd] px-3.5 py-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30" placeholder="[과목명]&#10;과목코드: NUR201&#10;학점: 3학점&#10;교수: 홍길동 교수님&#10;시간: 월 09:00-10:30, 수 09:00-10:30&#10;루브릭: 중간고사 30%, 기말고사 40%, 과제 20%, 출석 10%&#10;일정:&#10;- 2027-01-05 | 과제 | 케이스스터디 제출"></textarea>
+
+            <div id="attachedFileChip" class="hidden text-xs px-3 py-2 rounded-xl bg-[#e8f7f3] border border-[#bfe5da] text-[#356b5e] flex items-center justify-between">
+              <span id="attachedFileName" class="truncate"></span>
+              <button id="clearFileBtn" type="button" class="text-rose-600 font-semibold ml-2 shrink-0">삭제</button>
+            </div>
+
+            <textarea id="syllabusTextInput" rows="8" class="w-full rounded-xl border border-[#d6e0dd] px-3.5 py-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#e87a90]/30" placeholder="여기에 강의계획서 내용을 붙여넣거나 위에서 PDF·사진 파일을 올려주세요.&#10;&#10;[과목명]&#10;교수: 담당교수&#10;이메일: prof@swwu.ac.kr&#10;시간: 월 09:00-10:30, 수 09:00-10:30&#10;루브릭: 중간고사 30%, 기말고사 40%, 과제 20%, 출석 10%"></textarea>
+
+            <details class="rounded-xl border border-[#efe1d6] bg-[#fffaf5] p-3" ${savedKey ? '' : 'open'}>
+              <summary class="text-xs font-bold cursor-pointer select-none flex items-center justify-between">
+                <span>✨ AI 자동 분석 설정 (PDF·사진용 Gemini API 키)</span>
+                <span class="text-[11px] font-medium ${savedKey ? 'text-emerald-600' : 'text-[#967f73]'}">${savedKey ? '저장됨' : '선택 사항'}</span>
+              </summary>
+              <div class="mt-2.5 space-y-2">
+                <div class="flex items-center gap-2">
+                  <input id="geminiApiKeyInput" type="password" value="${escapeHtml(savedKey)}" placeholder="AIza... (내 기기에만 저장돼요)" class="flex-1 rounded-lg border border-[#d6e0dd] px-2.5 py-1.5 text-xs bg-white" />
+                  <button id="saveApiKeyBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#e6f4f2] text-[#0f766e]">키 저장</button>
+                </div>
+                <p class="text-[11px] text-[#8c766b] leading-relaxed">
+                  키가 있으면 <strong>어떤 PDF나 캡처 사진</strong>도 자동으로 표를 읽어 시간표·루브릭·교수님 메일을 뽑아줍니다. 키 없이도 위 형식의 텍스트는 바로 정리돼요.
+                </p>
+              </div>
+            </details>
           </div>
-          <div class="px-5 py-3.5 border-t border-[#e3e8e6] flex items-center justify-end gap-2 bg-[#fafcfb]">
+          <div class="px-5 py-3.5 border-t border-[#e3e8e6] flex items-center justify-end gap-2 bg-[#fffaf5]">
             <button data-close class="px-4 py-2 rounded-lg text-xs font-medium text-[#475854] hover:bg-[#edf2f0]">취소</button>
             <button id="parseSyllabusSubmitBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0f766e] text-white hover:bg-[#0d635d]">자동 정리하기</button>
           </div>
         `, (panel) => {
           panel.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+          const chip = panel.querySelector('#attachedFileChip');
+          const chipName = panel.querySelector('#attachedFileName');
+
+          panel.querySelector('#clearFileBtn').addEventListener('click', () => {
+            attachedFile = null;
+            chip.classList.add('hidden');
+            panel.querySelector('#syllabusFileInput').value = '';
+          });
+
+          panel.querySelector('#saveApiKeyBtn').addEventListener('click', () => {
+            const val = panel.querySelector('#geminiApiKeyInput').value.trim();
+            setSavedApiKey(val);
+            showToast(val ? 'API 키를 이 기기에 저장했어요' : 'API 키를 삭제했어요');
+          });
+
           panel.querySelector('#syllabusFileInput').addEventListener('change', (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-              panel.querySelector('#syllabusTextInput').value = String(reader.result || '');
-              showToast(`${file.name} 파일을 불러왔어요`);
-            };
-            reader.readAsText(file);
+            const isText = file.type.startsWith('text/') || /\.(txt|md|text)$/i.test(file.name);
+            if (isText) {
+              const reader = new FileReader();
+              reader.onload = () => {
+                panel.querySelector('#syllabusTextInput').value = String(reader.result || '');
+                attachedFile = null;
+                chip.classList.add('hidden');
+                showToast(`${file.name} 텍스트를 불러왔어요`);
+              };
+              reader.readAsText(file);
+            } else {
+              const reader = new FileReader();
+              reader.onload = () => {
+                const dataUrl = String(reader.result || '');
+                const base64 = dataUrl.split(',')[1] || '';
+                attachedFile = { name: file.name, mimeType: file.type || 'application/pdf', base64 };
+                chipName.textContent = `📎 ${file.name} (${Math.round(file.size / 1024)}KB)`;
+                chip.classList.remove('hidden');
+                showToast(`${file.name} 첨부 완료! 자동 정리하기를 눌러주세요`);
+              };
+              reader.readAsDataURL(file);
+            }
           });
           panel.querySelector('#copyPromptBtn').addEventListener('click', () => copyText(CONVERT_PROMPT, '복사했어요. Claude 대화창에 붙여넣으세요'));
           panel.querySelector('#fillSampleSyllabusBtn').addEventListener('click', () => {
             panel.querySelector('#syllabusTextInput').value = getSampleSyllabusText();
           });
-          panel.querySelector('#parseSyllabusSubmitBtn').addEventListener('click', () => {
+
+          panel.querySelector('#parseSyllabusSubmitBtn').addEventListener('click', async () => {
+            const btn = panel.querySelector('#parseSyllabusSubmitBtn');
             const txt = panel.querySelector('#syllabusTextInput').value.trim();
-            if (!txt) { showToast('강의계획서 내용을 입력해 주세요'); return; }
+            const keyVal = panel.querySelector('#geminiApiKeyInput').value.trim();
+            if (keyVal) setSavedApiKey(keyVal);
+
+            if (!txt && !attachedFile) {
+              showToast('파일을 올리거나 강의계획서 내용을 입력해 주세요');
+              return;
+            }
+
+            if (attachedFile && !keyVal) {
+              showToast('PDF·사진 자동 분석에는 아래 Gemini API 키가 필요해요');
+              return;
+            }
+
+            if (keyVal && (attachedFile || !parseSyllabusText(txt).courses.length)) {
+              btn.disabled = true;
+              btn.textContent = 'AI 분석 중...';
+              try {
+                const parsed = await parseSyllabusWithGemini({ apiKey: keyVal, text: txt, fileObj: attachedFile });
+                mergeParsedSyllabus(parsed);
+                saveState(`과목 ${parsed.courses.length}개 · 수업 ${parsed.timetable.length}개 · 일정 ${parsed.tasks.length}개를 정리했어요!`);
+                closeModal();
+                render();
+              } catch (err) {
+                showToast(err.message || '분석에 실패했어요. API 키나 파일 형식을 확인해 주세요');
+                btn.disabled = false;
+                btn.textContent = '자동 정리하기';
+              }
+              return;
+            }
+
             const parsed = parseSyllabusText(txt);
             if (!parsed.courses.length) { showToast('[과목명] 줄을 찾지 못했어요. 변환한 글인지 확인해 주세요'); return; }
             mergeParsedSyllabus(parsed);
@@ -2418,6 +2683,11 @@
         document.querySelectorAll('#mainNav [data-tab]').forEach(a => {
           a.classList.toggle('active', a.getAttribute('data-tab') === activeTab);
         });
+        const moreActive = ['calendar', 'courses', 'profs', 'nursing', 'more'].includes(activeTab);
+        document.querySelectorAll('#bottomNav [data-btab]').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-btab') === activeTab);
+        });
+        document.getElementById('openMoreSheetBtn')?.classList.toggle('active', moreActive);
         const main = document.getElementById('appMain');
         switch (activeTab) {
           case 'today': renderToday(main); break;
@@ -2466,6 +2736,32 @@
       document.getElementById('termSelect').addEventListener('change', (e) => { state.currentTerm = e.target.value; saveState(); });
       document.getElementById('openSyllabusBtn').addEventListener('click', openSyllabusModal);
       document.getElementById('headerSampleBtn').addEventListener('click', loadDemoData);
+
+      document.querySelectorAll('#bottomNav [data-btab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-btab')));
+      });
+      document.getElementById('openMoreSheetBtn')?.addEventListener('click', () => {
+        openModal(`
+          <div class="p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold">다이어리 메뉴 🎀</h2>
+              <button data-close class="p-1.5 rounded-lg hover:bg-[#f1f5f3]"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-sm font-semibold">
+              <button data-sheet-tab="calendar" class="p-3.5 rounded-2xl border border-[#efe1d6] bg-[#fff9f3] hover:bg-[#ffeff3] text-left">🗓️ 달력</button>
+              <button data-sheet-tab="courses" class="p-3.5 rounded-2xl border border-[#efe1d6] bg-[#fff9f3] hover:bg-[#ffeff3] text-left">📚 과목·학점</button>
+              <button data-sheet-tab="profs" class="p-3.5 rounded-2xl border border-[#efe1d6] bg-[#fff9f3] hover:bg-[#ffeff3] text-left">💌 교수님</button>
+              <button data-sheet-tab="nursing" class="p-3.5 rounded-2xl border border-[#efe1d6] bg-[#fff9f3] hover:bg-[#ffeff3] text-left">🩺 실습·국시</button>
+              <button data-sheet-tab="more" class="p-3.5 rounded-2xl border border-[#efe1d6] bg-[#fff9f3] hover:bg-[#ffeff3] text-left col-span-2">🎀 백업 · 데이터 관리</button>
+            </div>
+          </div>
+        `, (panel) => {
+          panel.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+          panel.querySelectorAll('[data-sheet-tab]').forEach(b => {
+            b.addEventListener('click', () => { closeModal(); switchTab(b.getAttribute('data-sheet-tab')); });
+          });
+        });
+      });
 
       render();
 
