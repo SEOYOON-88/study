@@ -23,3 +23,12 @@
 - 기록은 사용하는 브라우저에 저장됩니다.
 - 아래 설정에 본인의 Gemini API 키를 저장하면 PDF·사진 강의계획서를 바로 정리합니다. 키는 그 기기에만 저장됩니다.
 - 홈 화면에 설치하려면 HTTPS 주소에 올려서 열어야 합니다.
+
+## emr-app
+
+EMR 차트 해독 연습 154사례 (설치형 웹앱, 오프라인 사용 가능)
+
+- 주소: https://seoyoon-88.github.io/study/emr-app/
+- 설치: Android·PC Chrome 메뉴의 "앱 설치", iPhone Safari 공유 → "홈 화면에 추가"
+- `index.html`(본체), `fix.js`(사례 수정 사항), `sw.js`, `manifest.json`, `vendor/`(Tailwind·Lucide·Chart.js)
+- 모든 환자·기록은 가상의 학습 자료이며 전문가 감수를 받지 않았습니다. 실제 간호에는 기관 지침을 따르세요.
