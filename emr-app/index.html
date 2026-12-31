@@ -5433,7 +5433,7 @@
         warn: 'bg-amber-600 text-white border-amber-500',
         error: 'bg-red-700 text-white border-red-600'
       };
-      el.className = `toast-enter pointer-events-auto text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-lg border ${colors[type] || colors.info}`;
+      el.className = `toast-enter pointer-events-none text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-lg border ${colors[type] || colors.info}`;
       el.textContent = msg;
       container.appendChild(el);
       setTimeout(() => {
@@ -6665,7 +6665,7 @@
                   ${prog.mcqAnswer === q.correct ? '✓ 정답입니다!' : '✗ 아쉽습니다. 해설을 확인해 보세요.'}
                 </div>
                 <p class="text-slate-800 leading-relaxed">${escapeHtml(q.explanation)}</p>
-                <div class="bg-white rounded-lg border border-slate-200 p-3 grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                ${q.conceptLink ? `<div class="bg-white rounded-lg border border-slate-200 p-3 grid grid-cols-1 md:grid-cols-3 gap-2.5">
                   <div>
                     <span class="text-[10px] font-bold text-rose-600 uppercase">병태생리</span>
                     <p class="text-slate-700 mt-0.5 leading-snug">${escapeHtml(q.conceptLink.patho)}</p>
@@ -6678,7 +6678,7 @@
                     <span class="text-[10px] font-bold text-teal-600 uppercase">기본간호 · 중재</span>
                     <p class="text-slate-700 mt-0.5 leading-snug">${escapeHtml(q.conceptLink.nursing)}</p>
                   </div>
-                </div>
+                </div>` : ''}
               </div>
             ` : ''}
           </div>
