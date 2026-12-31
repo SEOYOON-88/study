@@ -5812,5 +5812,11 @@ ${(selectedSection || selectedLabSection) ? `중요: 학생의 소속 분반은 
       }, 60000);
     })();
   </script>
+  <script>
+    // 오프라인 사용을 위한 서비스워커 등록
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
 </body>
 </html>
