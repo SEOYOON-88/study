@@ -6642,7 +6642,7 @@
               <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800">${escapeHtml(q.tag)}</span>
               <span class="text-xs text-slate-500">차트 안의 단서를 조합해 풀어 보세요.</span>
             </div>
-            <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(q.question)}</p>
+            <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${decorateTerms(q.question, p)}</p>
             <div class="space-y-2">
               ${q.options.map((opt, idx) => {
                 let cls = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
@@ -6664,7 +6664,7 @@
                 <div class="font-bold text-sm ${prog.mcqAnswer === q.correct ? 'text-emerald-800' : 'text-red-800'}">
                   ${prog.mcqAnswer === q.correct ? '✓ 정답입니다!' : '✗ 아쉽습니다. 해설을 확인해 보세요.'}
                 </div>
-                <p class="text-slate-800 leading-relaxed">${escapeHtml(q.explanation)}</p>
+                <p class="text-slate-800 leading-relaxed">${decorateTerms(q.explanation, p)}</p>
                 ${q.conceptLink ? `<div class="bg-white rounded-lg border border-slate-200 p-3 grid grid-cols-1 md:grid-cols-3 gap-2.5">
                   <div>
                     <span class="text-[10px] font-bold text-rose-600 uppercase">병태생리</span>
@@ -6692,7 +6692,7 @@
               <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800">${escapeHtml(q.tag)}</span>
               <span class="text-xs text-slate-500">임상 실수 예방 훈련 (Hold & Notify 판단)</span>
             </div>
-            <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(q.question)}</p>
+            <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${decorateTerms(q.question, p)}</p>
             <div class="space-y-2">
               ${q.options.map((opt, idx) => {
                 let cls = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
@@ -6714,7 +6714,7 @@
                 <div class="font-bold text-sm ${prog.safetyAnswer === q.correct ? 'text-emerald-800' : 'text-red-800'}">
                   ${prog.safetyAnswer === q.correct ? '✓ 안전한 판단입니다!' : '✗ 주의! 환자 안전 위험이 있습니다.'}
                 </div>
-                <p class="text-slate-800 leading-relaxed">${escapeHtml(q.explanation)}</p>
+                <p class="text-slate-800 leading-relaxed">${decorateTerms(q.explanation, p)}</p>
               </div>
             ` : ''}
           </div>
@@ -7659,6 +7659,7 @@
 
     // 시작은 fix.js에서
   </script>
+  <script src="gloss.js"></script>
   <script src="fix.js"></script>
 </body>
 </html>
